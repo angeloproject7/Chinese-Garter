@@ -81,6 +81,7 @@ crashlytics-build.properties
 !/[Bb]uilds/Assets/
 /[Bb]uilds/Assets/*
 !/[Bb]uilds/Assets/ChineseGarter.apk
+!/[Bb]uilds/Assets/ChineseGarter_v*_Android.apk
 
 # Local tooling / editor state
 .vscode/

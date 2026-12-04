@@ -5,14 +5,22 @@ using UnityEngine;
 
 /// <summary>
 /// Tools > Chinese Garter > Build Android APK
-/// Builds the enabled build scenes (MainMenu, Game) to Builds/Android/ChineseGarter.apk using
-/// the Android SDK/NDK/JDK bundled with the editor, and writes Builds/Android/build_result.txt.
+/// Builds the enabled build scenes (MainMenu, Game) to
+/// Builds/Assets/ChineseGarter_v{version}_Android.apk (version = Player Settings > Version, e.g.
+/// ChineseGarter_v1.0.0_Android.apk) using the Android SDK/NDK/JDK bundled with the editor, and
+/// writes Builds/Android/build_result.txt. The installed app's name is Player Settings > Product Name.
 /// Switches the active build target to Android if needed (takes a while the first time).
 /// </summary>
 public static class AndroidBuild
 {
     public const string OutputDir = "Builds/Android";
-    public const string ApkPath = OutputDir + "/ChineseGarter.apk";
+    public const string ApkDir = "Builds/Assets";
+
+    /// <summary>Recognisable file name: ChineseGarter_v1.0.0_Android.apk.</summary>
+    public static string ApkPath
+    {
+        get { return ApkDir + "/ChineseGarter_v" + PlayerSettings.bundleVersion + "_Android.apk"; }
+    }
     public const string ResultPath = OutputDir + "/build_result.txt";
 
     [MenuItem("Tools/Chinese Garter/Build Android APK")]
@@ -33,6 +41,7 @@ public static class AndroidBuild
     public static void Build()
     {
         Directory.CreateDirectory(OutputDir);
+        Directory.CreateDirectory(ApkDir);
 
         var scenes = new System.Collections.Generic.List<string>();
         foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
@@ -58,6 +67,8 @@ public static class AndroidBuild
                    "\noutput=" + sum.outputPath + "\nsizeBytes=" + sum.totalSize +
                    "\nerrors=" + sum.totalErrors + "\nwarnings=" + sum.totalWarnings +
                    "\ntime=" + sum.totalTime + "\nunity=" + Application.unityVersion +
+                   "\nproductName=" + PlayerSettings.productName + "\nversion=" + PlayerSettings.bundleVersion +
+                   "\nversionCode=" + PlayerSettings.Android.bundleVersionCode +
                    "\napplicationId=" + PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android) + "\n";
             foreach (BuildStep step in report.steps)
                 foreach (BuildStepMessage m in step.messages)
