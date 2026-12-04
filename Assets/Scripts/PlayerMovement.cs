@@ -99,6 +99,13 @@ public class PlayerMovement : MonoBehaviour
         Input01 = Mathf.Abs(finalInput) > 0.01f ? Mathf.Sign(finalInput) : 0f;
         bool grounded = jump == null || jump.IsGrounded;
 
+        // CARTWHEEL / SIRKO move the body themselves; walking input waits until they finish.
+        if (jump != null && jump.IsPerformingSkill)
+        {
+            wasGrounded = false;
+            return;
+        }
+
         if (!grounded)
         {
             // Airborne: keep the drift chosen at takeoff (no steering mid-air).

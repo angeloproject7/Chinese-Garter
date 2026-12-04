@@ -31,9 +31,7 @@ public class PlayerArtState : MonoBehaviour
     static readonly int WinId = Animator.StringToHash("Win");
     static readonly int TechniqueId = Animator.StringToHash("Technique");
     static readonly int RunSpeedId = Animator.StringToHash("RunSpeed");
-
-    // Spin pivot: the middle of the drawn body, in PlayerArt units (feet = 0, head ~14.8).
-    const float BodyCentre = 7.4f;
+    static readonly int SkillSpeedId = Animator.StringToHash("SkillSpeed");
 
     [Tooltip("Horizontal speed above which the run cycle plays.")]
     public float runThreshold = 0.1f;
@@ -42,6 +40,7 @@ public class PlayerArtState : MonoBehaviour
     private PlayerJump jump;
     private PlayerMovement movement;
     private JumpTechniques techniques;
+    private AcrobaticTechnique acrobatics;
     private Transform spin;
     private int airTechnique;
     private float seenTakeoff = -1f;
@@ -63,6 +62,7 @@ public class PlayerArtState : MonoBehaviour
         jump = playerRoot.GetComponent<PlayerJump>();
         movement = playerRoot.GetComponent<PlayerMovement>();
         techniques = playerRoot.GetComponent<JumpTechniques>();
+        acrobatics = playerRoot.GetComponent<AcrobaticTechnique>();
         spin = artRoot.Find("Spin");
         facingRoot = artRoot;
         animator = anim;
@@ -129,13 +129,14 @@ public class PlayerArtState : MonoBehaviour
             facingRoot.localScale = s;
         }
 
-        // Technique of the jump in progress (a fumbled move is drawn as an ordinary jump).
+        // Technique of the attempt in progress. CARTWHEEL / SIRKO are always drawn as themselves
+        // (they run their own movement even when fumbled - a fumble only costs height).
         if (grounded)
             airTechnique = 0;
         else if (jump != null && techniques != null && jump.LastTakeoffTime != seenTakeoff)
         {
             seenTakeoff = jump.LastTakeoffTime;
-            airTechnique = techniques.LastFumbled ? 0 : (int)techniques.LastTechnique;
+            airTechnique = (int)techniques.LastTechnique;
         }
 
         UpdateSpin(grounded);
@@ -145,6 +146,8 @@ public class PlayerArtState : MonoBehaviour
             animator.SetFloat(SpeedId, grounded ? Mathf.Abs(v.x) : 0f);
             animator.SetFloat(RunSpeedId, Mathf.Clamp(Mathf.Abs(v.x) / 3f, 0.8f, 1.8f));
             animator.SetInteger(TechniqueId, airTechnique);
+            // Skill clips are 1 s long; play them over the real duration of the move.
+            animator.SetFloat(SkillSpeedId, acrobatics != null && acrobatics.Active ? 1f / Mathf.Max(0.2f, acrobatics.Duration) : 1f);
             animator.SetBool(GroundedId, grounded);
             animator.SetFloat(VSpeedId, v.y);
             animator.SetBool(HurtId, hurt);
@@ -166,28 +169,31 @@ public class PlayerArtState : MonoBehaviour
     }
 
     /// <summary>
-    /// Whole-body turn for CARTWHEEL (sideways, forward) and SIRKO (tucked back flip), as a
-    /// function of the real flight: 0 at takeoff, a full turn shortly before the planned landing.
-    /// Rotates around the middle of the body; the Rigidbody2D and collider are never rotated.
+    /// Whole-body pose for CARTWHEEL (star wheeling over its hands, turned about the feet = the
+    /// collider point) and SIRKO (tucked somersault about the body centre). The angle, scale and
+    /// pivot come from AcrobaticTechnique, the same numbers that move the Rigidbody2D, so the drawn
+    /// body and the collider stay together. The Rigidbody2D and collider are never rotated.
     /// </summary>
     private void UpdateSpin(bool grounded)
     {
         if (spin == null)
             return;
 
-        float angle = 0f;
-        if (!grounded && jump != null && (airTechnique == 2 || airTechnique == 3))
+        float angle = 0f, scale = 1f, pivot = 0f;
+        if (acrobatics != null && acrobatics.Active)
         {
-            float p = Mathf.Clamp01((Time.time - jump.LastTakeoffTime) / Mathf.Max(0.2f, jump.LastAirTime));
-            if (airTechnique == 2)
-                angle = -360f * Mathf.Clamp01((p - 0.05f) / 0.8f);               // steady cartwheel
-            else
-                angle = 360f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((p - 0.08f) / 0.74f)); // whipped flip
+            // PlayerArt is mirrored (negative X scale) when facing left; a mirrored parent
+            // reverses the sense of a local rotation, so convert the world angle.
+            float mirror = facingRoot != null && facingRoot.localScale.x < 0f ? -1f : 1f;
+            angle = acrobatics.VisualAngle * mirror;
+            scale = acrobatics.VisualScale;
+            pivot = acrobatics.VisualPivot * scale;
         }
 
         Quaternion r = Quaternion.Euler(0f, 0f, angle);
-        Vector3 c = new Vector3(0f, BodyCentre, 0f);
+        Vector3 c = new Vector3(0f, pivot, 0f);
         spin.localRotation = r;
+        spin.localScale = new Vector3(scale, scale, 1f);
         spin.localPosition = c - r * c;
     }
 }

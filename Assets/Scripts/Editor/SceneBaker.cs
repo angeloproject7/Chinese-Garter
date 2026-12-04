@@ -140,14 +140,21 @@ public static class SceneBaker
             new Key(0f, 0f, 6f, 1f, 1.04f), new Key(0.13f, 0f, 6f, 1f, 1.04f), new Key(0.16f, 0f, -6f, -1f, 1.04f),
             new Key(0.29f, 0f, -6f, -1f, 1.04f), new Key(0.32f, 0f, 6f, 1f, 1.04f));
 
-        // CARTWHEEL: wide star pose; the sideways turn itself comes from the Spin transform,
-        // which PlayerArtState drives from the real takeoff time and air time.
-        AnimationClip cartwheelClip = MakeClip("Boy_Cartwheel", true, new[] { jump }, new[] { 0f },
-            new Key(0f, 0f, 0f, 1.08f, 0.98f), new Key(0.25f, 0f, 0f, 1.12f, 0.95f), new Key(0.5f, 0f, 0f, 1.08f, 0.98f));
+        // CARTWHEEL (1 s, played over the real move via SkillSpeed): a forward lunge in the standing
+        // pose, then the STAR pose (arms up, legs apart) that AcrobaticTechnique wheels over its hands
+        // (Spin = rotation about the feet), then a small squash as the feet come down.
+        // There is no separate-limb artwork: hand/foot contacts come from the wheel itself.
+        AnimationClip cartwheelClip = MakeClip("Boy_Cartwheel", false, new[] { idle, win }, new[] { 0f, 0.07f },
+            new Key(0f, 0f, -14f, 1.05f, 0.9f), new Key(0.06f, 0f, -18f, 1.02f, 0.95f), new Key(0.08f, 0f, 0f, 1f, 1f),
+            new Key(0.5f, 0f, 0f, 1.03f, 0.99f), new Key(0.92f, 0f, 0f, 1f, 1f), new Key(1f, 0f, 0f, 1.06f, 0.92f));
 
-        // SIRKO: tucked into a ball (smaller, kept centred on the spin pivot) for the flip.
-        AnimationClip sirkoClip = MakeClip("Boy_Sirko", true, new[] { jump }, new[] { 0f },
-            new Key(0f, 1.2f, 0f, 0.86f, 0.84f), new Key(0.2f, 1.6f, 0f, 0.8f, 0.78f), new Key(0.4f, 1.2f, 0f, 0.86f, 0.84f));
+        // SIRKO (1 s, via SkillSpeed): crouch (standing pose squashed), spring (stretch), tucked
+        // jump pose for the somersault (rotation + tuck scale come from AcrobaticTechnique on Spin),
+        // then open out with arms up (star pose) just before the feet land.
+        AnimationClip sirkoClip = MakeClip("Boy_Sirko", false, new[] { idle, jump, win }, new[] { 0f, 0.15f, 0.88f },
+            new Key(0f, 0f, 0f, 1f, 1f), new Key(0.12f, 0f, 0f, 1.12f, 0.78f), new Key(0.16f, 0f, 0f, 0.92f, 1.1f),
+            new Key(0.24f, 0f, 0f, 1f, 1f), new Key(0.86f, 0f, 0f, 1f, 1f), new Key(0.93f, 0f, 0f, 0.97f, 1.05f),
+            new Key(1f, 0f, 0f, 1f, 1f));
 
         BuildController(idleClip, runClip, jumpClip, landClip, hurtClip, winClip, scissorClip, cartwheelClip, sirkoClip);
         AssetDatabase.SaveAssets();
@@ -231,6 +238,7 @@ public static class SceneBaker
         ac.AddParameter("Win", AnimatorControllerParameterType.Bool);
         ac.AddParameter("Technique", AnimatorControllerParameterType.Int);
         ac.AddParameter(new AnimatorControllerParameter { name = "RunSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+        ac.AddParameter(new AnimatorControllerParameter { name = "SkillSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
 
         AnimatorStateMachine sm = ac.layers[0].stateMachine;
         AnimatorState sIdle = AddState(sm, "Idle", idle, new Vector3(300, 0));
@@ -247,6 +255,13 @@ public static class SceneBaker
         // The run cycle plays faster as the Buwelo run-up speeds up.
         sRun.speedParameter = "RunSpeed";
         sRun.speedParameterActive = true;
+
+        // CARTWHEEL / SIRKO clips are 1 s long and play over the real duration of the move.
+        foreach (AnimatorState skill in new[] { sCartwheel, sSirko })
+        {
+            skill.speedParameter = "SkillSpeed";
+            skill.speedParameterActive = true;
+        }
 
         Link(sIdle, sRun, 0.06f, false, 0f).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
         Link(sRun, sIdle, 0.08f, false, 0f).AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");

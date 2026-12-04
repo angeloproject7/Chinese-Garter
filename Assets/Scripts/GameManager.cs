@@ -854,6 +854,9 @@ public class GameManager : MonoBehaviour
         techniques = player.GetComponent<JumpTechniques>();
         if (techniques == null)
             techniques = player.gameObject.AddComponent<JumpTechniques>();
+        // CARTWHEEL / SIRKO have their own movement (not the ordinary jump impulse).
+        if (player.GetComponent<AcrobaticTechnique>() == null)
+            player.gameObject.AddComponent<AcrobaticTechnique>();
         if (playerMovement != null)
         {
             playerMovement.limitX = PlayerLimitX;
