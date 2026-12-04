@@ -27,6 +27,7 @@ public class MainMenu : MonoBehaviour
     private GameObject settingsPanel;
     private bool loading;
     private TMP_Text settingsTitle;
+    private ProfileUI profileUI;
 
     private void Start()
     {
@@ -47,6 +48,8 @@ public class MainMenu : MonoBehaviour
         // Android back button: close whichever card is open.
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (profileUI != null && profileUI.CloseTop())
+                return;
             if (settingsPanel != null && settingsPanel.activeSelf)
                 HideSettings();
             else if (howToPlayPanel != null && howToPlayPanel.activeSelf)
@@ -56,7 +59,8 @@ public class MainMenu : MonoBehaviour
 
     private bool IsModalOpen()
     {
-        return (settingsPanel != null && settingsPanel.activeSelf) ||
+        return (profileUI != null && profileUI.IsOpen) ||
+               (settingsPanel != null && settingsPanel.activeSelf) ||
                (howToPlayPanel != null && howToPlayPanel.activeSelf);
     }
 
@@ -79,6 +83,12 @@ public class MainMenu : MonoBehaviour
         BuildDifficultyRow();
         BuildSettings();
         StyleHowToPlayPanel();
+
+        // Local player profile chip + card and the Credits card (PT5 / PT7).
+        profileUI = GetComponent<ProfileUI>();
+        if (profileUI == null)
+            profileUI = gameObject.AddComponent<ProfileUI>();
+        profileUI.Build(canvas, safeArea);
 
         if (!Application.isPlaying)
         {
@@ -376,7 +386,7 @@ public class MainMenu : MonoBehaviour
 
         Image panel = UITheme.EnsureImage(canvas.transform, "SettingsPanel", UIKitStyle.Panel);
         panel.raycastTarget = true;
-        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1080f));
+        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1240f));
         bool wasOpen = panel.gameObject.activeSelf && Application.isPlaying;
         settingsPanel = panel.gameObject;
 
@@ -386,12 +396,16 @@ public class MainMenu : MonoBehaviour
 
         SettingsUI.BuildVolumeRows(settingsPanel.transform, 110f, -70f);
 
-        TMP_Text note = UITheme.EnsureText(settingsPanel.transform, "Note", "Saved on this device", 34f, UITheme.Brown, 0f);
+        TMP_Text note = UITheme.EnsureText(settingsPanel.transform, "Note", "Saved on this device  -  version " + Application.version, 34f, UITheme.Brown, 0f);
         UITheme.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -200f), new Vector2(820f, 60f));
         UITheme.StyleLabelNoOutline(note, 34f, UITheme.Brown);
 
+        Button credits = UITheme.EnsureButton(settingsPanel.transform, "CreditsButton", UIKitStyle.Pill, "CREDITS", 48f,
+            () => { if (profileUI != null) profileUI.ShowCredits(); });
+        UITheme.Place(credits.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(460f, 120f));
+
         Button done = UITheme.EnsureButton(settingsPanel.transform, "DoneButton", UIKitStyle.Secondary, "DONE", 66f, HideSettings);
-        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(560f, 170f));
+        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(560f, 170f));
 
         settingsPanel.SetActive(wasOpen);
     }

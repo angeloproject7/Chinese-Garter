@@ -1,0 +1,38 @@
+Chinese Garter - EditMode test run
+Run at (local time): 2026-12-04 23:37:11
+Unity: 6000.3.23f1   App version: 1.0
+Totals: 29 passed, 1 failed, 0 skipped
+
+PASSED  PlayerProfileTests.TC_G01_DifficultyAssets_MatchDocumentedRules  (0.095 s)
+PASSED  PlayerProfileTests.TC_G02_EveryRoundIsClearableAtLowestSway  (0.017 s)
+PASSED  PlayerProfileTests.TC_G03_TechniqueUnlocks_FollowBandHeight  (0.021 s)
+PASSED  PlayerProfileTests.TC_P01_MissingData_CreatesDefaultProfile  (0.010 s)
+PASSED  PlayerProfileTests.TC_P02_SavedProfile_RoundTrips  (0.019 s)
+PASSED  PlayerProfileTests.TC_P03_CorruptedData_IsReplacedAndKept("this is not json")  (0.007 s)
+PASSED  PlayerProfileTests.TC_P03_CorruptedData_IsReplacedAndKept("{\"schemaVersion\":1,\"bestScore\":")  (0.003 s)
+PASSED  PlayerProfileTests.TC_P03_CorruptedData_IsReplacedAndKept("{\"schemaVersion\":99}")  (0.004 s)
+FAILED  PlayerProfileTests.TC_P03_CorruptedData_IsReplacedAndKept("   ")  (0.020 s)
+        Expected: Created
+        But was:  Corrupted
+      
+PASSED  PlayerProfileTests.TC_P04_OutOfRangeValues_AreRepaired  (0.005 s)
+PASSED  PlayerProfileTests.TC_P05_ScoreNotMultipleOf100_IsRepaired  (0.004 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("",False)  (0.004 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("    ",False)  (0.001 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation(null,False)  (0.002 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("A",True)  (0.001 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("SIXTEEN_CHARS_OK",True)  (0.001 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("SEVENTEEN_CHARS_X",False)  (0.001 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("bad<name>",False)  (0.001 s)
+PASSED  PlayerProfileTests.TC_P06_NameValidation("emoji😀",False)  (0.002 s)
+PASSED  PlayerProfileTests.TC_P07_NameIsCleaned  (0.001 s)
+PASSED  PlayerProfileTests.TC_P08_InvalidName_IsNotSaved  (0.004 s)
+PASSED  PlayerProfileTests.TC_P09_BestScoreOnlyGoesUp  (0.013 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(-100,0,5,False)  (0.016 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(300,6,5,False)  (0.008 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(0,-1,5,False)  (0.013 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(500,3,5,False)  (0.010 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(300,3,5,True)  (0.006 s)
+PASSED  PlayerProfileTests.TC_P10_ImpossibleResults_AreRefused(0,0,0,False)  (0.009 s)
+PASSED  PlayerProfileTests.TC_P11_BoundaryResults_AreAccepted  (0.013 s)
+PASSED  PlayerProfileTests.TC_P12_Reset_ClearsEverything  (0.017 s)

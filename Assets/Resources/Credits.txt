@@ -1,0 +1,23 @@
+<b>CHINESE GARTER</b>
+A game based on the Filipino playground game "Chinese garter" (luksong garter).
+
+<b>DEVELOPER</b>
+angelocauilan (project owner)
+
+<b>ENGINE AND TOOLS</b>
+Unity 6 (6000.3), Universal Render Pipeline 2D, TextMesh Pro
+
+<b>FONT</b>
+Liberation Sans - SIL Open Font License 1.1 (included with TextMesh Pro)
+
+<b>ARTWORK</b>
+Characters, holders and backgrounds: AI-generated images, cut out and edited for this game.
+Buttons and panels: generated in the project by an editor script.
+
+<b>AUDIO</b>
+Music and sound effects: source to be confirmed by the developer.
+
+<b>AI ASSISTANCE</b>
+Code, user interface and documentation were written with the help of AI coding assistants (Claude Code by Anthropic; Aura for Unity). See the project's AI disclosure record.
+
+Thank you for playing!

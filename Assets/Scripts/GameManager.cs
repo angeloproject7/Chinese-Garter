@@ -327,8 +327,9 @@ public class GameManager : MonoBehaviour
         if (playerArt != null)
             playerArt.Hold(PlayerArtState.Pose.Celebrate);
 
+        string profileNote = RecordRunInProfile(true);
         if (winSubText != null)
-            winSubText.text = "ALL " + totalRounds + " ROUNDS CLEARED";
+            winSubText.text = "ALL " + totalRounds + " ROUNDS CLEARED" + profileNote;
 
         ShowEndCard(winPanel, winTitleText, winTitleColor);
         if (confetti != null)
@@ -336,6 +337,19 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("[GameManager] All " + totalRounds +
                   " rounds cleared - victory panel shown (score " + score + ")");
+    }
+
+    /// <summary>
+    /// Saves the finished run in the local player profile (PT5). Uses the real score and rounds;
+    /// PlayerProfile refuses impossible values. Returns a short line for the result card.
+    /// </summary>
+    string RecordRunInProfile(bool won)
+    {
+        int roundsCleared = score / PlayerProfile.PointsPerRound;
+        PlayerProfile.Result r = PlayerProfile.RecordRun(GameSession.Difficulty, score, roundsCleared, totalRounds, won);
+        if (!r.Ok)
+            return "";
+        return r.Value == "best" && score > 0 ? "  -  NEW BEST!" : "  -  BEST " + PlayerProfile.Current.bestScore;
     }
 
     public void LoseLife()
@@ -369,8 +383,9 @@ public class GameManager : MonoBehaviour
 
             SetHolderMood(HolderAnimator.Mood.Concerned);
 
+            string profileNote = RecordRunInProfile(false);
             if (loseSubText != null)
-                loseSubText.text = lastFailReason;
+                loseSubText.text = lastFailReason + profileNote;
 
             ShowEndCard(gameOverPanel, loseTitleText, loseTitleColor);
 
