@@ -1,7 +1,7 @@
 # Originality and Assistance Declaration
 
 **Game:** Chinese Garter (version 1.0.0) · **Course:** MOBILE DEV 002 – Advanced Mobile Application Development
-**Instructor:** Jayson S. Nacorda, MIT · **Student:** Chris Angelo T. Cauilan · **Student number:** ____________
+**Instructor:** Jayson S. Nacorda, MIT · **Student:** Chris Angelo T. Cauilan · **Student number:** 23-11228
 
 Read every statement. Change anything that is not true before you sign.
 

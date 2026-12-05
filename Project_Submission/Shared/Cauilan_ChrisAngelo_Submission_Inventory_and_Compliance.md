@@ -25,7 +25,7 @@ Status labels:
 | `Shared/Code/` | Reference profile store not used by the game | Archive (the game uses `Assets/Scripts/PlayerProfile.cs`) |
 | `Shared/Diagrams/*.dot/.png` | Old diagrams | Replace with `Shared/Diagrams/*.png` |
 | `Shared/AI_and_ThirdParty_Disclosure.txt` | Old disclosure | Replace with `Cauilan_ChrisAngelo_AI_and_Third_Party_Disclosure` |
-| Personal folder name | Module format `LASTNAME_FirstName_StudentNumber_GameTitle`, e.g. `CAUILAN_ChrisAngelo_<number>_ChineseGarter` | PENDING USER INPUT (student number) |
+| Personal folder name | Module format `LASTNAME_FirstName_StudentNumber_GameTitle`, → `CAUILAN_ChrisAngelo_23-11228_ChineseGarter` | Name known; folder rename on Drive PENDING USER INPUT |
 
 ## 2. Document inventory
 
@@ -67,7 +67,7 @@ Status labels:
 
 ## 4. Drive upload plan (to be done by the student)
 
-1. Rename the personal folder to `CAUILAN_ChrisAngelo_<StudentNumber>_ChineseGarter` (if required).
+1. Rename the personal folder to `CAUILAN_ChrisAngelo_23-11228_ChineseGarter` (if required).
 2. In each `Week_##` folder on Drive, move the old PDFs, `ChineseGarter.apk`, the `*_CONCEPT.png` images, the NOT RUN logs and the empty CSVs into an `_old_2026-11` folder (or delete them).
 3. Upload the matching `Week_##` folder from this package: PDFs, `Evidence/`, `Reflection/`, APK copies. Skip the `.md` sources, or keep them if allowed.
 4. `Shared/`: upload the disclosure, this inventory and `Diagrams/*.png`. Archive the old `Shared/Code/`. Do **not** upload `Shared/Signature/`.

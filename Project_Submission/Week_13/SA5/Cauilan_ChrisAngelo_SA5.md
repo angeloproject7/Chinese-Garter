@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Student | Chris Angelo T. Cauilan (student number: _to be added_) |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Course / instructor | MOBILE DEV 002 – Advanced Mobile Application Development / Jayson S. Nacorda, MIT |
 | Game / theme | Chinese Garter / Philippine Games and Sports |
 | Engine / platform | Unity 6000.3.23f1 (URP 2D, uGUI + TextMesh Pro) / Android, landscape only |

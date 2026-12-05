@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Student | Chris Angelo T. Cauilan (student number: _to be added_) |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Course / instructor | MOBILE DEV 002 / Jayson S. Nacorda, MIT |
 | Game / theme | Chinese Garter / Philippine Games and Sports |
 | Week / assessment | Week 14 / PT6 (module deadline: Friday, 6 November 2026) |

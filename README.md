@@ -7,7 +7,7 @@ A 2D landscape Android game based on the Filipino playground game *Chinese garte
 | Field | Value |
 |---|---|
 | Game title | Chinese Garter |
-| Student | Chris Angelo T. Cauilan (student number: _to be added_) |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Course | MOBILE DEV 002 – Advanced Mobile Application Development (instructor: Jayson S. Nacorda, MIT) |
 | Selected theme | Philippine Games and Sports |
 | Genre | 2D casual timing / platform-jump game |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Student | Chris Angelo T. Cauilan |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Game / theme | Chinese Garter / Philippine Games and Sports |
 | Week / task | Week 14: PT6 – usability, accessibility and playtesting |
 | Build version | 1.0.0 (versionCode 1) |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Student | Chris Angelo T. Cauilan (student number: _to be added_) |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Course / instructor | MOBILE DEV 002 – Advanced Mobile Application Development / Jayson S. Nacorda, MIT |
 | Game | Chinese Garter 1.0.0 (Philippine Games and Sports), Android, landscape |
 | Final APK | `ChineseGarter_v1.0.0_Android.apk`, 51,509,787 bytes, SHA-256 `9d3ab3622447940dcb3a1fcd280e3cda0219c92a5012dbec1986ce101d4ed64d` |

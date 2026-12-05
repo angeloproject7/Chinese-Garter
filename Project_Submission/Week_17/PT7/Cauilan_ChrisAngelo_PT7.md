@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Student | Chris Angelo T. Cauilan (student number: _to be added_) |
+| Student | Chris Angelo T. Cauilan (student number: 23-11228) |
 | Course / instructor | MOBILE DEV 002 / Jayson S. Nacorda, MIT |
 | Week / assessment | Week 17 / PT7 (module deadline: Friday, 27 November 2026) |
 | Release candidate | **1.0.0 (versionCode 1)**, tag `v1.0.0-rc1` → commit `a346cb3`; APK built from `16dd60c` on 2026-12-05 11:53 |
