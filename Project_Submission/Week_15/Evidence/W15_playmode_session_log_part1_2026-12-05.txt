@@ -1,0 +1,89 @@
+20:50:25  ENV unity=6000.3.23f1 version=1.0.0 product=Chinese Garter platform(editor target)=Android os=Windows 11  (10.0.26300) cpu=13th Gen Intel(R) Core(TM) i5-1334U ram=7895MB gpu=Intel(R) UHD Graphics
+20:50:27  saved developer profile for restore (not printed)
+20:50:48  MENU difficultyRow=False session=Normal orientation=Portrait portraitAllowed=False landscapeL=True landscapeR=True
+20:50:51  shot menu ok
+20:50:53  shot howto ok
+20:50:55  shot settings ok
+20:50:57  shot credits ok
+20:51:00  PT5 missing Created | New player profile created. | name=PLAYER best=0 highest=0 games=0 wins=0
+20:51:02  shot profile_new ok
+20:51:03  PT5 empty name Created | Please enter a name. | name=PLAYER best=0 highest=0 games=0 wins=0
+20:51:05  shot profile_empty_name_error ok
+20:51:07  PT5 tag name input after filter='<b>HI</b>' validate(<b>HI</b>)=False msg=Use letters, numbers, spaces, - _ or . only.
+20:51:08  PT5 long name ok=False msg=Name is too long (max 16 characters). name=PLAYER
+20:51:10  PT5 valid name Created | Name saved. | name=TESTER ONE best=0 highest=0 games=0 wins=0
+20:51:12  shot profile_saved ok
+20:51:13  PT5 stored JSON (id hidden) {"schemaVersion":1,"id":"<random device id hidden>","displayName":"TESTER ONE","bestScore":0,"highestRound":0,"bestDifficulty":"","lastDifficulty":"","gamesPlayed":0,"wins":0,"createdUtc":"2026-12-05T12:51:00.7809696Z","updatedUtc":"2026-12-05T12:51:10.4460842Z"}
+20:51:15  PT5 reload (simulated restart) Loaded |  | name=TESTER ONE best=0 highest=0 games=0 wins=0
+20:51:17  PT5 corrupt Corrupted | Saved profile could not be read (not a profile record). A new profile was started. | name=PLAYER best=0 highest=0 games=0 wins=0 | backupKept=True
+20:51:19  shot profile_corrupt_recovered ok
+20:51:20  PT5 out of range Repaired | Some saved values were out of range and were corrected (missing id, negative score, round too high, more wins than games). | name=OK best=0 highest=50 games=1 wins=1
+20:51:22  PT5 impossible run ok=False msg=Run not saved: invalid round 7.
+20:51:23  PT5 reset keyExists=True corruptExists=False msg=Profile reset. name=PLAYER best=0
+20:51:33  GAME start lvl=1 score=0 lives=3 input=True raising=False bandY=0.69 top=0.80 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:51:35  shot game_level1 ok
+20:51:35  CONSOLE [GameManager] Plan round 1: band 0.65 (+0.60 sway), feet apex 1.53, margin at lowest 0.77, at highest 0.17
+20:51:35  CONSOLE [GameManager] Plan round 2: band 0.78 (+0.65 sway), feet apex 1.53, margin at lowest 0.64, at highest -0.01
+20:51:35  CONSOLE [GameManager] Plan round 3: band 0.91 (+0.70 sway), feet apex 1.53, margin at lowest 0.51, at highest -0.19
+20:51:35  CONSOLE [GameManager] Plan round 4: band 1.04 (+0.75 sway), feet apex 1.53, margin at lowest 0.38, at highest -0.37
+20:51:35  CONSOLE [GameManager] Plan round 5: band 1.17 (+0.80 sway), feet apex 1.53, margin at lowest 0.25, at highest -0.55
+20:51:35  CONSOLE [GameManager] Round 1: band top 57% of the hero's height - 2 technique(s) available
+20:51:37  JOY x before x=0.00
+20:51:39  JOY press right value=1.00
+20:51:42  JOY after 0.8 s x=1.45 input=1 knob=115
+20:51:43  JOY drag left value=-1.00
+20:51:45  shot runup_meter (running left) ok
+20:51:48  JOY after left x=-1.45 input=-1 momentum=0.00
+20:51:49  JOY release value=0
+20:51:51  JOY released x=-1.45 input=0 vx=0.00
+20:51:54  RAPID 10x Jump() in one frame {'status': 'success', 'result': {'success': False, 'code': 'Compilation failed', 'error': 'Compilation failed', 'data': {'errors': ["Line 9: A local variable named `n' cannot be declared in this scope because it would give a different meaning to `n', which is already used in a `child' scope to denote something else"], 'compiler': 'codedom'}}}
+20:51:55  shot jump_air ok
+20:51:59  after rapid jump  jumpH=0.00 apexFeet=0.00 best=0.00 lvl=1 score=0 lives=3 input=True raising=False bandY=1.06 top=1.17 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:01  shot round_cleared ok
+20:52:03  RAPID 5x CONTINUE lvl=1
+20:52:05  shot raising ok
+20:52:08  LEVEL 2 skills: SCISSOR=True CARTWHEEL=False SIRKO=False level=LEVEL 1 OF 5 | lvl=1 score=0 lives=3 input=True raising=False bandY=1.04 top=1.15 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:11  JUMP timed low 2 lvl=1 score=0 lives=3 input=True raising=False bandY=0.81 top=0.92 sway=0.60 px=0.00 py=-0.99 grounded=False anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:12  result 2  jumpH=2.92 apexFeet=1.43 best=0.67 lvl=1 score=100 lives=3 input=False raising=False bandY=0.86 top=0.97 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=-0.27 | Round=True Win=False Over=False Badge=False
+20:52:15  CONTINUE lvl=2
+20:52:17  LEVEL 3 skills: SCISSOR=True CARTWHEEL=False SIRKO=False level=LEVEL 2 OF 5 | lvl=2 score=100 lives=3 input=True raising=False bandY=1.35 top=1.46 sway=0.65 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:19  shot skills_level3 ok
+20:52:19  JUMP timed low 3 lvl=2 score=100 lives=3 input=True raising=False bandY=0.84 top=0.95 sway=0.65 px=0.00 py=-0.99 grounded=False anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:21  result 3  jumpH=2.92 apexFeet=1.43 best=0.54 lvl=2 score=200 lives=3 input=False raising=False bandY=1.33 top=1.44 sway=0.65 px=0.00 py=-0.99 grounded=True anim=Win facing=-0.27 | Round=True Win=False Over=False Badge=False
+20:52:22  CONTINUE lvl=3
+20:52:24  LEVEL 4 skills: SCISSOR=True CARTWHEEL=True SIRKO=False level=LEVEL 3 OF 5 | lvl=3 score=200 lives=3 input=True raising=False bandY=1.60 top=1.71 sway=0.70 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:25  JUMP timed low 4 lvl=3 score=200 lives=3 input=True raising=False bandY=1.22 top=1.33 sway=0.70 px=0.00 py=-0.99 grounded=False anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:27  result 4  jumpH=2.92 apexFeet=1.43 best=0.41 lvl=3 score=300 lives=3 input=False raising=False bandY=1.48 top=1.59 sway=0.70 px=0.00 py=-0.99 grounded=True anim=Win facing=-0.27 | Round=True Win=False Over=False Badge=False
+20:52:28  CONTINUE lvl=4
+20:52:29  LEVEL 5 skills: SCISSOR=True CARTWHEEL=True SIRKO=False level=LEVEL 4 OF 5 | lvl=4 score=300 lives=3 input=True raising=False bandY=1.77 top=1.88 sway=0.75 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:31  PAUSE paused=True timeScale=0 input=False
+20:52:33  shot pause ok
+20:52:34  RESUME paused=False timeScale=1
+20:52:36  BACKGROUND afterBackground paused=True timeScale=0
+20:52:36  RESUME2 paused=False timeScale=1
+20:52:39  FAIL attempt (timed high, standing) lvl=4 score=300 lives=3 input=True raising=False bandY=1.19 top=1.30 sway=0.75 px=0.00 py=-0.99 grounded=False anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:41  shot hit_ouch ok
+20:52:42  after fail  jumpH=2.92 apexFeet=1.43 best=-0.36 lvl=4 score=300 lives=2 input=True raising=False bandY=1.55 top=1.66 sway=0.75 px=0.00 py=-0.99 grounded=True anim=Idle facing=-0.27 | Round=False Win=False Over=False Badge=False
+20:52:49  SIRKO momentum=0.00 x=1.45 skillActive=False tech=Normal fumbled=False impulse=True body=Dynamic
+20:52:51  shot sirko ok
+20:52:54  after SIRKO  jumpH=2.92 apexFeet=1.43 best=-0.36 lvl=4 score=300 lives=2 input=True raising=False bandY=1.79 top=1.90 sway=0.75 px=1.45 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:52:57  after level 5 attempt win=False round=False over=False lives=2 score=300
+20:52:57  LEVEL 5 timed low jump lvl=4 score=300 lives=2 input=True raising=False bandY=1.75 top=1.86 sway=0.75 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:52:59   jumpH=2.92 apexFeet=1.43 best=0.28 lvl=4 score=400 lives=2 input=False raising=False bandY=1.67 top=1.78 sway=0.75 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:02  END win=False score=400 lives=2 | profile: BEST -   ROUND 0   GAMES 0
+20:53:04  shot win ok
+20:53:05  PLAY AGAIN ok
+20:53:08  after PLAY AGAIN lvl=1 score=0 lives=3 input=True raising=False bandY=0.73 top=0.84 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:53:13  FAIL 1 lvl=1 score=0 lives=3 input=True raising=False bandY=1.20 top=1.31 sway=0.60 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:53:16   jumpH=2.92 apexFeet=1.43 best=0.08 lvl=1 score=100 lives=3 input=False raising=False bandY=1.04 top=1.15 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:18  FAIL 2 lvl=1 score=100 lives=3 input=False raising=False bandY=0.92 top=1.03 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:19   jumpH=2.92 apexFeet=1.43 best=0.08 lvl=1 score=100 lives=3 input=False raising=False bandY=0.74 top=0.85 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:21  FAIL 3 lvl=1 score=100 lives=3 input=False raising=False bandY=0.73 top=0.84 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:23   jumpH=2.92 apexFeet=1.43 best=0.08 lvl=1 score=100 lives=3 input=False raising=False bandY=0.74 top=0.85 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:53:25  shot game_over ok
+20:53:27  GAME OVER state over=False lives=3 score=100 | profile: BEST -   ROUND 0   GAMES 0
+20:53:29  RETRY ok
+20:53:37  after RETRY lvl=1 score=0 lives=3 input=True raising=False bandY=1.07 top=1.18 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:53:37  CONSOLE errors 0 []
+20:53:37  CONSOLE warnings 3 ['[PlayerProfile] Saved profile could not be read (not a profile record). A new profile was started.', '[PlayerProfile] Some saved values were out of range and were corrected (missing id, negative score, round too high, more wins than games).', '[PlayerProfile] Run not saved: invalid round 7.']
+20:53:46  restore restored

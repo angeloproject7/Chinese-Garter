@@ -95,7 +95,7 @@ Persistent button wiring kept from the original scenes:
 | `Editor/SceneBaker` | *Tools/Chinese Garter/Bake Scenes* + *Rebuild Boy Animations*. `BakeAll(false)` for automation (discards unsaved changes in the open scene). |
 | `Editor/AndroidBuild` | *Tools/Chinese Garter/Build Android APK* → `Build/Asset/ChineseGarter_v<bundleVersion>_Android.apk` + `Build/Asset/build_result.txt` (required release folder; not `Assets/`) (`BuildDeferred()` for automation). |
 | `Editor/BrandingBuilder` | *Build App Icon + Branding*: composes `Assets/Branding/Icon_{Background,Foreground,Legacy,Round}.png` from the boy + holder art, sets Android adaptive/round/legacy icons, product name "Chinese Garter", version 1.0.0. |
-| `Editor/TestRunHook` + `Editor/Tests/PlayerProfileTests` | *Run EditMode Tests* → `Project_Submission/Week_15/AS3/evidence/editmode_test_results.txt`. |
+| `Editor/TestRunHook` + `Editor/Tests/PlayerProfileTests` | *Run EditMode Tests* → `Project_Submission/Week_15/Evidence/editmode_test_results.txt`. |
 | `Editor/UIRoundedSpriteGenerator` | Regenerates the kit PNGs (menu *Tools/Chinese Garter*). `Chip_Dark.png` was added by hand with the same geometry. |
 
 ## Navigation flow

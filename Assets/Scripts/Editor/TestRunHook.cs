@@ -7,11 +7,11 @@ using UnityEngine;
 /// <summary>
 /// Tools > Chinese Garter > Run EditMode Tests: runs every EditMode test through the Unity Test
 /// Framework and writes a plain-text report (one line per test + totals) to
-/// Project_Submission/Week_15/AS3/evidence/editmode_test_results.txt. Used for AS3 evidence.
+/// Project_Submission/Week_15/Evidence/editmode_test_results.txt. Used for AS3 evidence.
 /// </summary>
 public static class TestRunHook
 {
-    public const string ReportPath = "Project_Submission/Week_15/AS3/evidence/editmode_test_results.txt";
+    public const string ReportPath = "Project_Submission/Week_15/Evidence/editmode_test_results.txt";
 
     [MenuItem("Tools/Chinese Garter/Run EditMode Tests")]
     public static void RunEditMode()

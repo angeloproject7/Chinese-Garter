@@ -1,0 +1,56 @@
+20:55:19  RUN A (five levels) start lvl=1 score=0 lives=3 input=True raising=False bandY=1.12 top=1.23 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:55:26  skills L1 level=LEVEL 1 OF 5 SCISSOR=True CARTWHEEL=False SIRKO=False
+20:55:30  RAPID: 10 x Jump() in one frame jump attempts started=1
+20:55:34  shot ok
+20:55:36  L1 result  jumpH=2.92 apexFeet=1.43 best=0.56 lvl=1 score=100 lives=3 input=False raising=False bandY=0.76 top=0.87 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:55:40  shot ok
+20:55:42  RAPID: 5 x CONTINUE in one frame lvl=2 raising=True input=False
+20:55:45  shot ok
+20:55:47  skills L2 level=LEVEL 2 OF 5 SCISSOR=True CARTWHEEL=False SIRKO=False
+20:55:51  L2 JUMP (tap at lowest sway) lvl=2 score=100 lives=3 input=True raising=False bandY=1.16 top=1.27 sway=0.65 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:55:52  L2 result  jumpH=2.92 apexFeet=1.43 best=0.54 lvl=2 score=200 lives=3 input=False raising=False bandY=1.02 top=1.13 sway=0.65 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:55:56  CONTINUE lvl=3
+20:55:58  skills L3 level=LEVEL 3 OF 5 SCISSOR=True CARTWHEEL=True SIRKO=False
+20:56:02  shot ok
+20:56:12  CARTWHEEL (run-up from x=-1.45, button pressed while running) x=-0.29 momentum=0.95 skillActive=True tech=Cartwheel fumbled=False impulse=False body=Kinematic
+20:56:17  shot ok
+20:56:23  CARTWHEEL result  jumpH=3.44 apexFeet=1.96 best=0.88 lvl=3 score=300 lives=3 input=False raising=False bandY=1.51 top=1.62 sway=0.70 px=1.45 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:56:24  CONTINUE lvl=4
+20:56:26  skills L4 level=LEVEL 4 OF 5 SCISSOR=True CARTWHEEL=True SIRKO=False
+20:56:28  PAUSE paused=True timeScale=0 input=False
+20:56:31  shot ok
+20:56:34  RESUME paused=False timeScale=1
+20:56:37  APP BACKGROUND (OnApplicationPause true) paused=True timeScale=0
+20:56:37  RESUME paused=False timeScale=1
+20:56:37  L4 FAIL attempt (standing, tap so the band is at its highest) lvl=4 score=300 lives=3 input=True raising=False bandY=1.14 top=1.25 sway=0.75 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:56:41  shot ok
+20:56:42  L4 fail result  jumpH=2.92 apexFeet=1.43 best=-0.46 lvl=4 score=300 lives=2 input=False raising=False bandY=1.08 top=1.19 sway=0.75 px=0.00 py=-0.99 grounded=True anim=Hurt facing=0.27 | Round=False Win=False Over=False Badge=True
+20:56:44  L4 JUMP (tap at lowest sway) lvl=4 score=300 lives=2 input=True raising=False bandY=1.05 top=1.16 sway=0.75 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:56:46  L4 result  jumpH=2.92 apexFeet=1.43 best=0.28 lvl=4 score=400 lives=2 input=False raising=False bandY=1.68 top=1.79 sway=0.75 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:56:46  CONTINUE lvl=5
+20:56:48  skills L5 level=LEVEL 5 OF 5 SCISSOR=True CARTWHEEL=True SIRKO=True
+20:56:52  SIRKO (run-up from x=-1.45, button pressed while running) x=-0.18 momentum=1.00 skillActive=True tech=Sirko fumbled=False impulse=False body=Kinematic
+20:56:55  shot ok
+20:56:58  SIRKO result  jumpH=3.56 apexFeet=2.07 best=0.28 lvl=5 score=500 lives=2 input=False raising=False bandY=1.35 top=1.46 sway=0.80 px=1.02 py=-0.99 grounded=True anim=Win facing=0.27 | Round=False Win=True Over=False Badge=False
+20:57:04  RUN A end win=True score=500 lives=2 | profile: BEST 500 (HARD)   ROUND 5   GAMES 9
+20:57:07  shot ok
+20:57:10  PLAY AGAIN ok
+20:57:16  RUN B (game over) start lvl=1 score=0 lives=3 input=True raising=False bandY=0.79 top=0.90 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:16  B L1 JUMP (tap at lowest sway) lvl=1 score=0 lives=3 input=True raising=False bandY=0.88 top=0.99 sway=0.60 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:18  B L1 result  jumpH=2.92 apexFeet=1.43 best=0.67 lvl=1 score=100 lives=3 input=False raising=False bandY=1.15 top=1.26 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:57:19  CONTINUE lvl=2
+20:57:22  B L2 JUMP (tap at lowest sway) lvl=2 score=100 lives=3 input=True raising=False bandY=0.79 top=0.90 sway=0.65 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:24  B L2 result  jumpH=2.92 apexFeet=1.43 best=0.54 lvl=2 score=200 lives=3 input=False raising=False bandY=1.33 top=1.44 sway=0.65 px=0.00 py=-0.99 grounded=True anim=Win facing=0.27 | Round=True Win=False Over=False Badge=False
+20:57:25  CONTINUE lvl=3
+20:57:27  B L3 FAIL 1 lvl=3 score=200 lives=3 input=True raising=False bandY=0.96 top=1.07 sway=0.70 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:29   jumpH=2.92 apexFeet=1.43 best=-0.28 lvl=3 score=200 lives=2 input=True raising=False bandY=1.02 top=1.13 sway=0.70 px=0.00 py=-0.99 grounded=True anim=Hurt facing=0.27 | Round=False Win=False Over=False Badge=True
+20:57:31  B L3 FAIL 2 lvl=3 score=200 lives=2 input=True raising=False bandY=0.91 top=1.02 sway=0.70 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:33   jumpH=2.92 apexFeet=1.43 best=-0.28 lvl=3 score=200 lives=1 input=True raising=False bandY=1.02 top=1.13 sway=0.70 px=0.00 py=-0.99 grounded=True anim=Hurt facing=0.27 | Round=False Win=False Over=False Badge=True
+20:57:34  B L3 FAIL 3 lvl=3 score=200 lives=1 input=True raising=False bandY=0.91 top=1.02 sway=0.70 px=0.00 py=-0.99 grounded=False anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:36   jumpH=2.92 apexFeet=1.43 best=-0.28 lvl=3 score=200 lives=0 input=False raising=False bandY=1.05 top=1.16 sway=0.70 px=0.00 py=-0.99 grounded=True anim=Hurt facing=0.27 | Round=False Win=False Over=True Badge=False
+20:57:38  RUN B end over=True lives=0 score=200 | profile: BEST 500 (HARD)   ROUND 5   GAMES 10
+20:57:38  shot ok
+20:57:38  RETRY ok
+20:57:46  after RETRY lvl=1 score=0 lives=3 input=True raising=False bandY=1.25 top=1.36 sway=0.60 px=0.00 py=-0.99 grounded=True anim=Idle facing=0.27 | Round=False Win=False Over=False Badge=False
+20:57:46  CONSOLE errors 0 []
+20:57:52  restore restored

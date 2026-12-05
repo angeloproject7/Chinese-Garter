@@ -1,0 +1,24 @@
+aapt2 dump badging ../Build/Asset/ChineseGarter_v1.0.0_Android.apk  (run 2026-12-05 21:02)
+package: name='com.angelocauilan.chinesegarter' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='com.angelocauilan.chinesegarter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+application-label:'Chinese Garter'
+application-icon-160:'res/Qu.xml'
+launchable-activity: name='com.unity3d.player.UnityPlayerGameActivity'  label='' icon=''
+native-code: 'arm64-v8a'
+
+Manifest:
+        A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=25
+            A: http://schemas.android.com/apk/res/android:screenOrientation(0x0101001e)=11
+
+SHA-256:
+9d3ab3622447940dcb3a1fcd280e3cda0219c92a5012dbec1986ce101d4ed64d *../Build/Asset/ChineseGarter_v1.0.0_Android.apk
+
+apksigner verify --print-certs:
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 6705d92cf9232ca7e2523d81f3a03c0b0fcf6b98ac826eee2bb0c97c7125ad67
+Signer #1 certificate SHA-1 digest: 3630fa0c865dee189f48739dde2b9d579fa0ace3
+Signer #1 certificate MD5 digest: 4bfb25494bb3b91dbc877ec02d83eb8d

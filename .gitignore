@@ -100,3 +100,8 @@ crashlytics-build.properties
 !/[Bb]uilds/Android/ChineseGarter_v*_Android.apk
 !/[Bb]uilds/Android/build_result.txt
 !/[Bb]uild/Asset/ChineseGarter_v*_Android.apk
+
+# Student signature image (personal; kept out of the repository)
+/Project_Submission/Shared/Signature/
+# Reflection PDFs embed the student's signature image; keep them out of the repository (sources .md stay)
+/Project_Submission/Week_*/Reflection/*.pdf
