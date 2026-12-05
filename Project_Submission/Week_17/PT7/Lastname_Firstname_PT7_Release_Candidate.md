@@ -5,7 +5,7 @@
 ## 1. Feature freeze
 
 **Frozen features** (from now on only bug fixes, documentation and playtest-driven polish):
-main menu with difficulty, How to Play, Settings (volumes, credits, version), local player profile; gameplay with swaying garter, two holders (moods), round raise on CONTINUE, BUWELO run-up, moves NORMAL/SCISSOR/CARTWHEEL/SIRKO, lives/score, result cards, pause; Android build with the Chinese Garter name and icon.
+main menu (one five-level game; the difficulty picker was removed for 1.0.0), How to Play, Settings (volumes, credits, version), local player profile; gameplay with swaying garter, two holders (moods), round raise on CONTINUE, BUWELO run-up, moves NORMAL/SCISSOR/CARTWHEEL/SIRKO, lives/score, result cards, pause; Android build with the Chinese Garter name and icon.
 
 **Classification of the late gameplay additions** (as required):
 
@@ -39,7 +39,7 @@ main menu with difficulty, How to Play, Settings (volumes, credits, version), lo
 | Version code | 1 |
 | Application ID | `com.angelocauilan.chinesegarter` (unchanged) |
 | Build ID | the git commit of the release build (record it with `git log -1 --format=%h` after committing) |
-| APK file | `Builds/Assets/ChineseGarter_v1.0.0_Android.apk` |
+| APK file | `Builds/Android/ChineseGarter_v1.0.0_Android.apk` |
 | Signing | Unity's default debug keystore (no custom keystore is configured; none was created or invented). A store release would need the student's own keystore. |
 
 ## 4. Build and install record
@@ -48,10 +48,12 @@ _(This section is updated only with things that actually happened.)_
 
 | Step | Result |
 |---|---|
-| APK build | see `Builds/Android/build_result.txt` (result, size, time, errors) |
-| Install on emulator/device | see the final report; filled in only if performed |
-| App label and icon in the launcher | see the final report |
-| Launch to the main menu | see the final report |
+| APK build (2026-12-05) | Succeeded: `Builds/Android/ChineseGarter_v1.0.0_Android.apk`, 51,509,787 bytes, 0 errors, 1 warning (Unity Services project not linked), 6 min 25 s |
+| Package check (aapt2) | label "Chinese Garter", ID `com.angelocauilan.chinesegarter`, version 1.0.0 (1), min SDK 25, target 36, arm64-v8a, sensorLandscape |
+| Install on emulator (Pixel 6 AVD, Android 14, x86_64) | `adb install` Success |
+| App label and icon in the launcher | Custom icon shown, label "Chinese Gar…" (truncated by the launcher) |
+| Launch to the main menu | Not reached. The activity opened in landscape (rotation 90, 2400×1080) and Unity started (log: version 1.0.0, IL2CPP, arm64-v8a). The emulator then stopped responding ("System UI isn't responding", app ANR): it was low on memory, with 1 core and a software GPU, and it has to translate ARM code. |
+| Gameplay on Android | **Not verified.** Must be tested on a physical ARM64 phone. Gameplay was tested in Unity Play mode only. |
 
 ## 5. Repository cleanup
 
@@ -70,14 +72,15 @@ The architecture, scripts table, rules, UI design system and build steps are in 
 - Two scenes (MainMenu, Game). Themed UI comes from idempotent builders (`MainMenu.ApplyTheme`, `GameManager.ApplyTheme`) baked into the scenes with *Tools > Chinese Garter > Bake Scenes*.
 - Rules live in `GameManager` (Gameplay region), `GarterDetector`, `PlayerJump`, `PlayerMovement`, `JumpTechniques` and `AcrobaticTechnique`. The UI only reads state.
 - Data: `PlayerProfile` (PT5), `AudioManager` volumes, `DifficultySettings` assets.
-- Tools menu: Bake Scenes, Rebuild Boy Animations, Run EditMode Tests, Build App Icon + Branding, Build Android APK.
+- Landscape only: Player Settings allow Landscape Left/Right only, `OrientationLock` enforces it at runtime; canvas reference 1920×1080 (Expand).
+- Tools menu: Bake Scenes, Build Landscape Backdrops, Rebuild Boy Animations, Run EditMode Tests, Build App Icon + Branding, Build Android APK.
 
 ## 7. User guide
 
-1. **Install:** copy `ChineseGarter_v1.0.0_Android.apk` to an Android 7.1+ phone (min SDK 25) and allow "install unknown apps" for your file manager. Open the APK and install it. The app appears as **Chinese Garter**.
-2. **Menu:** choose EASY, NORMAL or HARD, then tap **PLAY**. **HOW TO PLAY** explains the steps. The gear opens Settings (music, sound, CREDITS). The name chip at the top left opens your PLAYER card (nickname, best score, reset).
-3. **Play:** walk with **<** and **>**. Watch the garter bounce and tap **JUMP!** so your feet pass over it. For a higher jump, back away from the middle, then run in (the RUN-UP meter fills) and jump.
-4. **Moves:** when the band gets high, a MOVE list appears on the right. SCISSOR jumps a little higher. CARTWHEEL and SIRKO need a run-up first, or they come out low.
+1. **Install:** copy `ChineseGarter_v1.0.0_Android.apk` to an Android 7.1+ phone (min SDK 25) and allow "install unknown apps" for your file manager. Open the APK and install it. The app appears as **Chinese Garter** and always runs in landscape (turn the phone sideways; both landscape sides work).
+2. **Menu:** tap **PLAY** (five levels, three hearts). **HOW TO PLAY** explains the steps. The gear opens Settings (music, sound, CREDITS). The name chip at the top left opens your PLAYER card (nickname, best score, reset).
+3. **Play:** drag the **joystick** (bottom left) left or right to walk; hold it to run. Watch the garter bounce and tap **JUMP!** (bottom right) so your feet pass over it. For a higher jump, back away from the middle, then run in (the RUN-UP meter fills) and jump.
+4. **Moves:** next to JUMP are **SCISSOR**, **CARTWHEEL** and **SIRKO**. They stay grey ("LOCKED") until the band is high enough; tapping an unlocked one performs it at once. SCISSOR jumps a little higher. CARTWHEEL and SIRKO need a run-up first, or they come out low.
 5. **Rounds:** clearing the band gives +100 and the NICE JUMP card. Tap CONTINUE and the holders raise the band. Touching it costs a heart. Clear every round to win.
 6. **Pause:** use the pause button or the phone's back button. Leaving the app also pauses the game.
 
@@ -93,7 +96,7 @@ The architecture, scripts table, rules, UI design system and build steps are in 
 ## 9. Mock demo checklist (practice run, done by the student)
 
 - [ ] Fresh install from the APK; launcher shows "Chinese Garter" and the icon
-- [ ] Menu → change difficulty → PLAY
+- [ ] Menu → PLAY
 - [ ] Standing jump clears round 1; NICE JUMP → CONTINUE → band rises
 - [ ] Show the run-up meter and a higher jump
 - [ ] Show a technique unlocking and a CARTWHEEL / SIRKO

@@ -44,8 +44,8 @@ public class ConfettiBurst : MonoBehaviour
         transform.SetAsLastSibling();
 
         RectTransform area = (RectTransform)transform;
-        float w = Mathf.Max(1080f, area.rect.width);
-        float h = Mathf.Max(1920f, area.rect.height);
+        float w = Mathf.Max(1920f, area.rect.width);
+        float h = Mathf.Max(1080f, area.rect.height);
 
         for (int i = 0; i < pieces; i++)
         {

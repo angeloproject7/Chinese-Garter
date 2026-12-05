@@ -81,14 +81,40 @@ public class PlayerJump : MonoBehaviour
         }
     }
 
+    /// <summary>JUMP button / Space: jumps with the armed technique (NORMAL unless 1-4 was pressed).</summary>
     public void Jump()
     {
+        TryJump();
+    }
+
+    /// <summary>
+    /// Skill buttons (SCISSOR / CARTWHEEL / SIRKO): performs that technique right away.
+    /// A locked technique does nothing; if the jump cannot happen now (in the air, card open,
+    /// garter raising) the selection goes back to NORMAL so it never leaks into a later JUMP.
+    /// </summary>
+    public bool JumpWith(JumpTechniques.Technique technique)
+    {
+        if (techniques != null)
+        {
+            if (!techniques.IsUnlocked(technique))
+                return false;
+            techniques.Select(technique);
+        }
+
+        bool jumped = TryJump();
+        if (!jumped && techniques != null)
+            techniques.Select(JumpTechniques.Technique.Normal);
+        return jumped;
+    }
+
+    bool TryJump()
+    {
         if (!isGrounded || rb == null)
-            return;
+            return false;
 
         // Locked out during result cards, pause, garter raising and after the run ends.
         if (GameManager.Instance != null && !GameManager.Instance.InputEnabled)
-            return;
+            return false;
 
         // Buwelo: a running start toward the garter adds a limited amount of height.
         float momentum = movement != null && movement.RunningTowardGarter ? movement.Momentum : 0f;
@@ -138,7 +164,7 @@ public class PlayerJump : MonoBehaviour
                       (techniques.LastFumbled ? " (fumbled - not enough run-up)" : ""));
             if (Jumped != null)
                 Jumped();
-            return;
+            return true;
         }
 
         LastUsedJumpImpulse = true;
@@ -153,6 +179,7 @@ public class PlayerJump : MonoBehaviour
 
         if (Jumped != null)
             Jumped();
+        return true;
     }
 
     /// <summary>Respawn: stand still on the ground without reporting a landing.</summary>

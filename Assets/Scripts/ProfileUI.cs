@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Main-menu UI for the local player profile (PT5) and the Credits card (PT7).
 ///
-///   ProfileChip  (top-left, in SafeArea)  name + best score; tap = open the PLAYER card
+///   ProfileChip  (top-right, in SafeArea)  name + best score; tap = open the PLAYER card
 ///   ProfilePanel (modal card)             name entry + SAVE, stats, status/error line, RESET (tap twice), DONE
 ///   CreditsPanel (modal card)             text from Resources/Credits.txt, DONE
 ///
@@ -67,15 +67,16 @@ public class ProfileUI : MonoBehaviour
         }
         UITheme.StyleButton(chip, UIKitStyle.ChipDark, null);
         UITheme.Wire(chip, ShowProfile);
-        UITheme.Place(chip.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(245f, -95f), new Vector2(420f, 140f));
+        // Top right, left of the settings gear (the logo owns the top-left corner in landscape).
+        UITheme.Place(chip.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-385f, -88f), new Vector2(400f, 130f));
 
         chipName = UITheme.EnsureText(chip.transform, "Name", PlayerProfile.DefaultName, 44f, UITheme.Yellow, 0f);
-        UITheme.Place(chipName.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 24f), new Vector2(380f, 60f));
+        UITheme.Place(chipName.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), new Vector2(360f, 56f));
         UITheme.StyleLabelNoOutline(chipName, 44f, UITheme.Yellow);
         chipName.enableAutoSizing = true; chipName.fontSizeMin = 26f; chipName.fontSizeMax = 44f;
 
         chipBest = UITheme.EnsureText(chip.transform, "Best", "BEST -", 32f, UITheme.CreamSoft, 0f);
-        UITheme.Place(chipBest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(380f, 46f));
+        UITheme.Place(chipBest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -28f), new Vector2(360f, 44f));
         UITheme.StyleLabelNoOutline(chipBest, 32f, UITheme.CreamSoft);
     }
 
@@ -84,47 +85,48 @@ public class ProfileUI : MonoBehaviour
         profileScrim = UITheme.CreateScrim(canvas, "ProfileScrim");
         Image panel = UITheme.EnsureImage(canvas, "ProfilePanel", UIKitStyle.Panel);
         panel.raycastTarget = true;
-        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1400f));
+        // Landscape card: name entry on the left, stats + reset on the right.
+        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 860f));
         profilePanel = panel.gameObject;
         bool wasOpen = profilePanel.activeSelf && Application.isPlaying;
         Transform p = profilePanel.transform;
 
         TMP_Text title = UITheme.EnsureText(p, "Title", "PLAYER", 96f, UITheme.Orange, 0.2f);
-        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(860f, 150f));
+        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(1000f, 150f));
         UITheme.StyleTitle(title, 96f, UITheme.Orange);
 
         TMP_Text nameLabel = UITheme.EnsureText(p, "NameLabel", "YOUR NAME", 40f, UITheme.Brown, 0f);
-        UITheme.Place(nameLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 400f), new Vector2(760f, 56f));
+        UITheme.Place(nameLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-370f, 210f), new Vector2(620f, 56f));
         UITheme.StyleLabelNoOutline(nameLabel, 40f, UITheme.Brown);
 
         nameInput = EnsureInput(p, "NameInput");
-        UITheme.Place((RectTransform)nameInput.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 310f), new Vector2(760f, 130f));
+        UITheme.Place((RectTransform)nameInput.transform, new Vector2(0.5f, 0.5f), new Vector2(-370f, 120f), new Vector2(620f, 120f));
 
         Button save = UITheme.EnsureButton(p, "SaveNameButton", UIKitStyle.Primary, "SAVE NAME", 52f, SaveName);
-        UITheme.Place(save.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(520f, 140f));
+        UITheme.Place(save.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(-370f, -25f), new Vector2(480f, 130f));
 
         Image statsBg = UITheme.EnsureImage(p, "StatsBox", UIKitStyle.Pill);
-        UITheme.Place(statsBg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(820f, 220f));
+        UITheme.Place(statsBg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(370f, 85f), new Vector2(640f, 290f));
         stats = UITheme.EnsureText(statsBg.transform, "Stats", "", 40f, UITheme.DeepBrown, 0f);
-        UITheme.Place(stats.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 200f));
+        UITheme.Place(stats.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(590f, 260f));
         UITheme.StyleLabelNoOutline(stats, 40f, UITheme.DeepBrown);
         stats.lineSpacing = -6f;
 
         message = UITheme.EnsureText(p, "Message", "", 34f, UITheme.Red, 0f);
-        UITheme.Place(message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -205f), new Vector2(840f, 100f));
+        UITheme.Place(message.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-370f, -150f), new Vector2(640f, 96f));
         UITheme.StyleLabelNoOutline(message, 34f, UITheme.Red);
         message.enableAutoSizing = true; message.fontSizeMin = 24f; message.fontSizeMax = 34f;
 
         Button reset = UITheme.EnsureButton(p, "ResetProfileButton", UIKitStyle.Secondary, "RESET PROFILE", 44f, ResetPressed);
-        UITheme.Place(reset.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -340f), new Vector2(600f, 130f));
+        UITheme.Place(reset.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(370f, -130f), new Vector2(520f, 124f));
         resetLabel = reset.GetComponentInChildren<TMP_Text>(true);
 
         TMP_Text note = UITheme.EnsureText(p, "Note", "Saved only on this device. No account, no internet.", 30f, UITheme.Brown, 0f);
-        UITheme.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -445f), new Vector2(840f, 50f));
+        UITheme.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -232f), new Vector2(1300f, 46f));
         UITheme.StyleLabelNoOutline(note, 30f, UITheme.Brown);
 
         Button done = UITheme.EnsureButton(p, "DoneButton", UIKitStyle.Secondary, "DONE", 66f, HideProfile);
-        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(520f, 150f));
+        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(460f, 130f));
 
         profilePanel.SetActive(wasOpen);
     }
@@ -134,27 +136,28 @@ public class ProfileUI : MonoBehaviour
         creditsScrim = UITheme.CreateScrim(canvas, "CreditsScrim");
         Image panel = UITheme.EnsureImage(canvas, "CreditsPanel", UIKitStyle.Panel);
         panel.raycastTarget = true;
-        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 1560f));
+        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600f, 940f));
         creditsPanel = panel.gameObject;
         bool wasOpen = creditsPanel.activeSelf && Application.isPlaying;
         Transform p = creditsPanel.transform;
 
         TMP_Text title = UITheme.EnsureText(p, "Title", "CREDITS", 96f, UITheme.Orange, 0.2f);
-        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(860f, 150f));
+        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(1000f, 140f));
         UITheme.StyleTitle(title, 96f, UITheme.Orange);
 
         TextAsset credits = Resources.Load<TextAsset>(CreditsResource);
         string body = credits != null ? credits.text : "Credits file missing (Resources/Credits.txt).";
         TMP_Text text = UITheme.EnsureText(p, "Body", body, 30f, UITheme.DeepBrown, 0f);
-        UITheme.Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(840f, 1120f));
+        UITheme.Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1460f, 590f));
         UITheme.StyleLabelNoOutline(text, 30f, UITheme.DeepBrown);
         text.alignment = TextAlignmentOptions.Top;
         text.textWrappingMode = TextWrappingModes.Normal;
-        text.enableAutoSizing = true; text.fontSizeMin = 18f; text.fontSizeMax = 30f;
+        text.enableAutoSizing = true; text.fontSizeMin = 16f; text.fontSizeMax = 30f;
+        text.overflowMode = TextOverflowModes.Truncate; // never runs into DONE
         text.richText = true;
 
         Button done = UITheme.EnsureButton(p, "DoneButton", UIKitStyle.Secondary, "DONE", 66f, HideCredits);
-        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(520f, 150f));
+        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 82f), new Vector2(440f, 124f));
 
         creditsPanel.SetActive(wasOpen);
     }

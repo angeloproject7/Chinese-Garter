@@ -1,7 +1,10 @@
 # Chinese Garter — project guide
 
-2D portrait Android game (Unity **6000.3.23f1**, URP 2D, uGUI + TextMeshPro, legacy Input Manager)
+2D **landscape-only** Android game (Unity **6000.3.23f1**, URP 2D, uGUI + TextMeshPro, legacy Input Manager)
 based on the Filipino playground game: jump over a rising elastic garter.
+
+**Orientation: LANDSCAPE ONLY** (since Dec 2026; never switch back to portrait). Player Settings: default orientation
+Auto Rotation with only Landscape Left/Right allowed; `OrientationLock` (RuntimeInitializeOnLoad) enforces the same at runtime.
 
 ## Actual game rules (do not change without being asked)
 
@@ -17,7 +20,10 @@ based on the Filipino playground game: jump over a rising elastic garter.
   Keep that property when retuning: every round must be clearable at the lowest sway.
 - The base height changes only after CONTINUE: `GarterController.SetRound(..., animate:true)` raises it
   smoothly (~0.9 s); `InputEnabled` is false while raising, so it never moves mid-jump.
-- `GameSession` (static) carries the chosen difficulty from MainMenu to Game (default Normal).
+- **Release 1.0.0 plays one fixed five-level game = the Normal settings (5 rounds, 3 lives).** The menu has no
+  difficulty picker any more (user decision, Dec 2026; `MainMenu.BuildDifficultyRow` removes the old row and forces Normal).
+  Easy/Hard assets and code paths remain but are unreachable from the UI. HUD reads "LEVEL n OF 5".
+- `GameSession` (static) carries the difficulty from MainMenu to Game (always Normal now).
 - Player = Rigidbody2D + 1×1 BoxCollider2D. `PlayerJump.Jump()` only works when grounded **and**
   `GameManager.InputEnabled` (false during result cards, pause, garter raising, 0.7 s after a hit, scene loads).
 - `GarterDetector` judges each jump exactly once: `PlayerJump.Jumped` opens an attempt; if the feet
@@ -27,7 +33,10 @@ based on the Filipino playground game: jump over a rising elastic garter.
   `Momentum` = speed share × run distance share (full at 1.0 u). Only a run-up that *started on one side and
   heads toward/through the middle* counts (`RunningTowardGarter`, uses the run's start x). `PlayerJump` adds `momentum × 0.35` height via v² = v0² + 2gh (capped, used once,
   reset on landing / stop / turn). In the air there is no steering, only a small drift (≤ 1.2 u/s).
-- **Techniques** — `JumpTechniques` (keys 1-4 or the MOVE selector): NORMAL; SCISSOR (+0.10, unlocks at band top
+- **Techniques** — `JumpTechniques`. Landscape HUD has four separate buttons: JUMP (normal jump), SCISSOR, CARTWHEEL,
+  SIRKO; a skill button calls `PlayerJump.JumpWith(t)` (select + jump at once; reverts to NORMAL if the jump can't happen).
+  A selection is used by one jump, then goes back to NORMAL. Keys 1-4 arm a move for the next jump. Locked moves stay
+  visible, greyed, "LOCKED", not tappable. NORMAL; SCISSOR (+0.10, unlocks at band top
   ≥ 55 % of the hero's 3.98-unit height); CARTWHEEL (+0.20, needs momentum ≥ 0.4, else −0.15; ≥ 62 %);
   SIRKO (+0.30, needs ≥ 0.8, else −0.25; ≥ 68 %). They only change the real height budget; the detector still decides.
 - **NORMAL / SCISSOR use the ordinary jump impulse. CARTWHEEL / SIRKO do NOT**: `PlayerJump.Jump()` hands them to
@@ -55,14 +64,16 @@ saved with a scene). **After changing a builder, re-run Bake Scenes.** Builders 
 Persistent button wiring kept from the original scenes:
 - MainMenu: `StartButton → MainMenu.StartGame`, `HowToPlayButton → ShowHowToPlay`, `BackButton → HideHowToPlay`.
 - Game: `JUMP → PlayerJump.Jump`, `PlayAgainButton → GameManager.PlayAgain`, `RestartButton → GameManager.RestartGame`,
-  `LeftButton/RightButton` use `MobileMoveButton` → `PlayerMovement`.
+  `LeftButton/RightButton` (`MobileMoveButton`) are kept in the scene but **hidden**: movement is the `MoveJoystick`
+  (`VirtualJoystick`, drag left/right → `PlayerMovement.SetMobileMove`). Skill buttons `Skill_SCISSOR/CARTWHEEL/SIRKO` are
+  created and wired in code. The old `TechniquePanel` (MOVE list) is removed by the builder.
 - Lookups are **by GameObject name** (`LevelText`, `ScoreText`, `Heart1-3`, `WinPanel`, `GameOverPanel`, `JUMP`, …).
   Renaming scene objects breaks the UI silently (warnings only).
 
 | Script | Role |
 |---|---|
 | `GameManager` | Game rules (Gameplay region: `LevelCleared`, `ContinueToNextRound`, `LoseLife`, `FinishRun`) + Game-scene presentation (HUD, result cards, backdrop fit, camera fit). Single instance, no other manager. |
-| `MainMenu` | Menu: backdrop, logo, hero, PLAY / HOW TO PLAY, difficulty picker, How-to card, Settings card. |
+| `MainMenu` | Menu: backdrop, logo, hero, PLAY / HOW TO PLAY (no difficulty picker), How-to card, Settings card. |
 | `UITheme` | Palette, 9-slice kit loader (`Resources/UI/Kit`), `StyleButton/StyleLabel/StyleTitle`, create helpers, `ShowModal/HideModal`, CanvasScaler setup. |
 | `PauseMenu` | Pause button + card (Resume/Restart/volumes/Main Menu). Added at runtime to the GameManager object. Escape (Android back) and app-background pause. |
 | `SettingsUI` | Volume stepper rows shared by Settings and Pause. |
@@ -76,10 +87,13 @@ Persistent button wiring kept from the original scenes:
 | `AcrobaticTechnique` | CARTWHEEL / SIRKO movement (see rules); exposes `VisualAngle/VisualScale/VisualPivot` that PlayerArtState applies to Spin. |
 | `PlayerProfile` / `ProfileUI` | PT5 local profile (PlayerPrefs `cg.profile.v1` JSON: id, name, best score, highest round, difficulty…) with validation, corruption recovery (`cg.profile.v1.corrupt`), reset; menu chip + PLAYER card + CREDITS card (`Resources/Credits.txt`). GameManager records each finished run. |
 | `PlayerArtState` | Animator driver (visual only). Rig: `Player > PlayerArt (feet, size 0.2695, facing = scale.x sign) > Spin (cartwheel/sirko turn, driven from real takeoff time + planned air time) > Pose (Animator, Resources/Animations/Boy.controller) > Sprite`. Params Speed, RunSpeed, Grounded, VSpeed, Technique, Hurt, Win; states Idle, Run, Jump, Scissor, Cartwheel, Sirko, Land, Hurt, Win (air states never go to Run). Scissor = jump pose mirrored every half cycle; Cartwheel = star pose + Spin; Sirko = tucked + whipped Spin (no dedicated limb artwork exists). Clips are generated by `SceneBaker.BuildBoyAnimations` — no run artwork exists, Run = Boy_Idle with bob/lean. Old `Assets/Scenes/Player.controller` + `Player_*.anim` are unused stubs, kept. Cartwheel/Sirko clips are 1 s long and play at `SkillSpeed` = 1/duration; no per-limb art exists (poses: Idle, Jump=tuck, Celebrate=star, Sad). |
+| `VirtualJoystick` | Bottom-left move joystick (zone `MoveJoystick` > `Track` > `Knob`): drag left/right, dead zone 22 %, one finger, releases on up/disable. |
+| `OrientationLock` | Landscape-only rule at runtime (before the first scene loads). |
+| `Editor/LandscapeArtBuilder` | *Build Landscape Backdrops*: mirror-tiles the portrait paintings into `BG_Game_Wide` / `BG_Menu_Wide`. |
 | `SafeAreaFitter` | `SafeArea` container; HUD/menu controls live inside it. Backgrounds, scrims and cards stay on the canvas root. |
 | `ConfettiBurst`, `ButtonPressFeedback` | Purely visual effects (press squash is auto-added by `UITheme.StyleButton`). |
 | `Editor/SceneBaker` | *Tools/Chinese Garter/Bake Scenes* + *Rebuild Boy Animations*. `BakeAll(false)` for automation (discards unsaved changes in the open scene). |
-| `Editor/AndroidBuild` | *Tools/Chinese Garter/Build Android APK* → `Builds/Assets/ChineseGarter_v<bundleVersion>_Android.apk` + `Builds/Android/build_result.txt` (`BuildDeferred()` for automation). |
+| `Editor/AndroidBuild` | *Tools/Chinese Garter/Build Android APK* → `Builds/Android/ChineseGarter_v<bundleVersion>_Android.apk` + `Builds/Android/build_result.txt` (`BuildDeferred()` for automation). |
 | `Editor/BrandingBuilder` | *Build App Icon + Branding*: composes `Assets/Branding/Icon_{Background,Foreground,Legacy,Round}.png` from the boy + holder art, sets Android adaptive/round/legacy icons, product name "Chinese Garter", version 1.0.0. |
 | `Editor/TestRunHook` + `Editor/Tests/PlayerProfileTests` | *Run EditMode Tests* → `Project_Submission/Week_15/AS3/evidence/editmode_test_results.txt`. |
 | `Editor/UIRoundedSpriteGenerator` | Regenerates the kit PNGs (menu *Tools/Chinese Garter*). `Chip_Dark.png` was added by hand with the same geometry. |
@@ -94,8 +108,14 @@ Scene loads go through `GameManager.BeginSceneLoad()` / `MainMenu.loading` so re
 
 ## UI design system
 
-Reference: cartoon Filipino playground. Canvas reference 1080×1920, **CanvasScaler Expand** (never clips on
-tall phones or tablets). Kit: `Btn_Primary` yellow (main action), `Btn_Secondary` wooden brown, `Btn_Arrow`
+Reference: cartoon Filipino playground. Canvas reference **1920×1080**, **CanvasScaler Expand** (`UITheme.Reference`,
+`UITheme.CanvasSizeFor(aspect)`): the canvas is ≥ 1920 wide and ≥ 1080 tall, so 20:9 phones get a wider canvas and 4:3 / 16:10
+tablets a taller one; corner-anchored controls move out, centred cards (≤ 1720×900) never clip.
+Landscape layouts: Menu = left column (logo, ribbon, PLAY, HOW TO PLAY, x = −470) + hero scene right (x = +470),
+profile chip top-right next to the gear. Game HUD = score + hearts top-left, LEVEL chip + round pips top-centre, pause top-right,
+joystick bottom-left, JUMP + skill column bottom-right, run-up meter bottom-centre, toast / OUCH badge top-centre under the HUD.
+Cards are horizontal (result cards: pose left, text + buttons right; How-to: three tiles side by side; Pause: actions left,
+volumes right). Kit: `Btn_Primary` yellow (main action), `Btn_Secondary` wooden brown, `Btn_Arrow`
 round brown, `Panel_Cream` cards, `Banner_Brown` level chip, `Chip_Dark` navy score chip, `Ribbon_Red` subtitles,
 `Pill_White` rows. Colours in `UITheme` (Yellow, Orange, Red, Brown, DeepBrown, Cream, Sky…).
 Big headings use `UITheme.StyleTitle` (outline + face dilate). TMP outlines come from **shared preset materials**
@@ -104,9 +124,12 @@ Big headings use `UITheme.StyleTitle` (outline + face dilate). TMP outlines come
 Character art: `Resources/UI/Icons/Boy_{Idle,Jump,Celebrate,Sad}.png` share one 1024×1536 canvas + pivot; keep it that way.
 Holders: `Art/Holder_Body.png` (pivot = feet), `Art/Holder_Arm.png` (pivot = shoulder, drawn at 33.2°, length 376 px),
 `Art/Holder_Full.png` (menu/How-to composite, fist at canvas px (900,222)). Holders at x = ±2.7, scale 0.29.
-Game backdrop `Resources/Art/BG_Game.png` is anchored so pixel row 1090 (its dirt path) sits on the ground top.
-Camera (`FitCameraToPlayfield`): ground line at 22 % of screen height, size ≥ 6.94 so a full Hard jump stays below the
-HUD, wider on tall phones so both holders stay visible; computed from constants (never drifts).
+Backdrops are landscape composites made by `Editor/LandscapeArtBuilder` (*Build Landscape Backdrops*) from the original
+portrait paintings, never stretched: `Art/BG_Game_Wide.png` = [mirror|original|mirror] 3072×1536, `Art/BG_Menu_Wide.png` =
+[original|mirror] 2048×1536. The game backdrop is anchored so pixel row 1090 (its dirt path) sits on the ground top.
+Camera (`FitCameraToPlayfield`): ground line at 16 % of screen height, a full Hard jump (head y 6.0) below 82 %, and the
+playfield (±3.95) inside the centre strip left free by the controls (`ControlReserve` 600 canvas units each side);
+Edit mode uses the 1920×1080 aspect; computed from constants (never drifts).
 Sorting: backdrop −100, band −12, holder body −11, arm −10, hero 5.
 
 ## Rules for future changes
@@ -122,7 +145,7 @@ Sorting: backdrop −100, band −12, holder body −11, arm −10, hero 5.
 - Git: local repo, baseline `ee30e99`; never push without the user's authorization. Submission docs live in `Project_Submission/`.
 
 - Open in Unity 6000.3.23f1, play from `MainMenu`. Keys: Enter = Play, Space = Jump, arrows = move, R = restart, Esc = pause/back.
-- Android: *Tools → Chinese Garter → Build Android APK* (package id `com.angelocauilan.chinesegarter`, portrait,
+- Android: *Tools → Chinese Garter → Build Android APK* (package id `com.angelocauilan.chinesegarter`, landscape,
   min SDK 25; uses the SDK/NDK/OpenJDK bundled under the editor's `PlaybackEngines/AndroidPlayer`).
 - Keys in Game: Space / W / Up = jump, arrows or A/D = move, 1-4 = technique.
 - Compile check without focusing Unity: run Unity's Roslyn (`Editor/Data/DotNetSdkRoslyn/csc.dll` via `netcorerun.exe`)
@@ -130,4 +153,4 @@ Sorting: backdrop −100, band −12, holder body −11, arm −10, hero 5.
 - The MCP for Unity bridge (package `com.coplaydev.unity-mcp`) listens on `127.0.0.1:6400` while the editor is open:
   8-byte big-endian length-framed JSON `{"type": "...", "params": {...}}`; `manage_editor` play/stop, `read_console`,
   `execute_code` (runs C# in the editor) allow driving Play mode and rendering the camera+canvas to a
-  RenderTexture for portrait screenshots.
+  RenderTexture for landscape screenshots (e.g. 1920×1080, 1280×720, 2400×1080, 1600×1200).

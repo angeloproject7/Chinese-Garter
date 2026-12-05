@@ -93,7 +93,7 @@ Method: a review of the implemented UI and code against common mobile game acces
 
 | # | Check | Result | Evidence / note |
 |---|---|---|---|
-| A1 | Touch targets ≥ 48 dp | Pass | Main buttons are 150–200 px tall at a 1080×1920 reference with CanvasScaler Expand. JUMP, the arrows and the steppers are 120 px or more. |
+| A1 | Touch targets ≥ 48 dp | Pass | Landscape layout, 1920×1080 reference with CanvasScaler Expand. JUMP is 260×236, the skill buttons 220×104, the joystick touch zone 440×300, steppers 120 px. |
 | A2 | Information not conveyed by colour alone | Pass | Selected difficulty uses "> NORMAL <" plus size; volume shows "OFF" text; move buttons are highlighted and scaled. |
 | A3 | Text contrast | Pass (visual check) | Dark-brown text on cream panels; cream text with dark outline on brown/red. Not measured with a contrast tool. |
 | A4 | Readable text size | Partly | Most labels are 34–96 px at reference size. The Credits text auto-sizes down to 18 px, which may be small on 5" phones. |

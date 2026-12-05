@@ -68,8 +68,9 @@ public class GameManager : MonoBehaviour
     private float inputLockedUntil;
     private JumpTechniques techniques;
     private HolderAnimator[] holderAnims = new HolderAnimator[0];
-    private RectTransform techniquePanel;
-    private Button[] techniqueButtons = new Button[4];
+    private Button[] techniqueButtons = new Button[4]; // [0] = JUMP, then SCISSOR, CARTWHEEL, SIRKO
+    private RectTransform roundPips;
+    private const int MaxPips = 8;
     private Image momentumFill;
     private GameObject momentumMeter;
     private TMP_Text momentumLabel;
@@ -104,11 +105,11 @@ public class GameManager : MonoBehaviour
     public const float PlayerLimitX = 1.45f;      // walking range: Buwelo run-up room, inside the band span
     public const float PlayerMoveSpeed = 3f;      // walking speed; holding a direction accelerates to sprint
     public const float HeroHeight = 3.98f;        // drawn height of the hero (Boy art figure) in world units
-    const float BaseOrthoSize = 5f;               // the scene's original camera framing
     const float MinHalfWidth = 3.95f;             // both holders (outer edge ~3.85) stay in view
-    const float GroundScreenFraction = 0.22f;     // ground line just above the bottom controls
-    const float HudScreenFraction = 0.76f;        // below the level chip, score and hearts
+    const float GroundScreenFraction = 0.16f;     // landscape: ground line low, the controls sit in the corners
+    const float HudScreenFraction = 0.82f;        // below the level chip and round pips
     const float HighestHead = 6.0f;               // hero's head at the top of a Hard jump (world y)
+    const float ControlReserve = 600f;            // canvas units kept free at each side for the joystick / skill buttons
 
     /// <summary>
     /// False while a round/end card is up, while paused, while the holders raise the garter,
@@ -532,11 +533,11 @@ public class GameManager : MonoBehaviour
 
     void UpdateUI()
     {
-        string difficultyLabel = settings != null ? settings.label.ToUpperInvariant() : "NORMAL";
 
         if (levelText != null)
         {
-            levelText.text = "LEVEL " + currentLevel + UITheme.Bullet + difficultyLabel;
+            // One fixed five-level game: "LEVEL 2 OF 5" (the pips below show the same progress).
+            levelText.text = "LEVEL " + currentLevel + " OF " + totalRounds;
         }
 
         if (livesText != null)
@@ -549,6 +550,7 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateEndPanelScores();
+        RefreshRoundPips();
 
         // Show/hide actual heart images
         if (heart1 != null)
@@ -593,6 +595,8 @@ public class GameManager : MonoBehaviour
 
         if (settings == null)
             settings = GameSession.Selected;
+        if (!Application.isPlaying && settings != null)
+            totalRounds = Mathf.Max(1, settings.rounds); // baked HUD shows "LEVEL 1 OF 5" and five pips
 
         if (player == null) { GameObject go = GameObject.Find("Player"); if (go != null) player = go.transform; }
         if (garter == null) { GameObject go = GameObject.Find("Garter"); if (go != null) garter = go.transform; }
@@ -638,10 +642,12 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Tall phones (19.5:9, 20:9) are narrower than 9:16; widen the orthographic view just
-    /// enough to keep both holders visible. Always computed from the scene's base framing,
-    /// so running it repeatedly (or baking it) never drifts. Physics is untouched.
-    /// In Edit mode the 1080x1920 reference aspect is used.
+    /// Landscape framing. The camera is sized so that
+    ///  - a full Hard jump (head at HighestHead) fits between the ground line and the top HUD, and
+    ///  - the whole playfield (both holders, MinHalfWidth) fits in the centre strip that the
+    ///    bottom-left joystick and the bottom-right skill buttons leave free (ControlReserve each side),
+    /// for the real screen aspect (Edit mode: the 1920x1080 reference). Computed from constants, so
+    /// running it repeatedly (or baking it) never drifts. Physics is untouched.
     /// </summary>
     void FitCameraToPlayfield()
     {
@@ -649,18 +655,23 @@ public class GameManager : MonoBehaviour
         if (cam == null || !cam.orthographic)
             return;
 
-        float aspect = Application.isPlaying ? cam.aspect : 1080f / 1920f;
+        float aspect = CurrentAspect(cam);
         float groundTop = GroundTop();
 
-        // Tall enough that a full jump stays between the ground line and the HUD,
-        // wide enough for both holders.
         float tall = (HighestHead - groundTop) / (2f * (HudScreenFraction - GroundScreenFraction));
-        float wide = MinHalfWidth / Mathf.Max(0.01f, aspect);
-        float size = Mathf.Max(BaseOrthoSize, tall, wide);
+        Vector2 canvasSize = UITheme.CanvasSizeFor(aspect);
+        float freeWidth = Mathf.Max(200f, canvasSize.x - 2f * ControlReserve);
+        float wide = MinHalfWidth * canvasSize.y / freeWidth; // world half-height so the playfield fits the free strip
+        float size = Mathf.Max(tall, wide);
 
         cam.orthographicSize = size;
         Vector3 p = cam.transform.position;
         cam.transform.position = new Vector3(0f, groundTop + size * (1f - 2f * GroundScreenFraction), p.z);
+    }
+
+    static float CurrentAspect(Camera cam)
+    {
+        return Application.isPlaying ? cam.aspect : UITheme.Reference.x / UITheme.Reference.y;
     }
 
     /// <summary>
@@ -703,14 +714,20 @@ public class GameManager : MonoBehaviour
 
     void BuildWorldBackground()
     {
+        // Landscape backdrop: the original painting flanked by mirrored copies (never stretched).
+        Sprite sprite = UITheme.LoadSprite("Art/BG_Game_Wide");
+        if (sprite == null)
+            sprite = UITheme.LoadSprite("Art/BG_Game");
+
         GameObject existing = GameObject.Find("BackgroundArt");
         if (existing != null)
         {
             backdrop = existing.GetComponent<SpriteRenderer>();
+            if (backdrop != null && sprite != null)
+                backdrop.sprite = sprite;
             return;
         }
 
-        Sprite sprite = UITheme.LoadSprite("Art/BG_Game");
         if (sprite == null)
             return;
 
@@ -742,7 +759,7 @@ public class GameManager : MonoBehaviour
         float width = sprite.rect.width / ppu;
 
         float groundTop = GroundTop();
-        float aspect = Application.isPlaying ? cam.aspect : 1080f / 1920f;
+        float aspect = CurrentAspect(cam);
 
         float camY = cam.transform.position.y;
         float half = cam.orthographicSize;
@@ -995,40 +1012,45 @@ public class GameManager : MonoBehaviour
 
     void BuildHud(Canvas canvas)
     {
-        // HUD controls live inside the safe area so notches and gesture bars never cover them.
+        // Landscape HUD. Everything lives inside the safe area (notches / punch holes / gesture bars):
+        //   top-left  : SCORE chip + hearts          top-centre: LEVEL chip + round pips    top-right: pause
+        //   bottom-left: move joystick               bottom-right: JUMP + SCISSOR / CARTWHEEL / SIRKO
+        // The camera keeps the playfield (hero, holders, band, full jump height) in the free centre strip.
         Transform ct = safeArea != null ? (Transform)safeArea : canvas.transform;
 
         // ---- LEVEL chip (LEVEL 1 • EASY) ----
         Image banner = EnsurePanel(ct, "LevelBanner", UIKitStyle.Banner);
-        UITheme.Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(660f, 120f));
+        UITheme.Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(600f, 108f));
 
         if (levelText == null)
-            levelText = UITheme.CreateText(banner.transform, "LevelText", "LEVEL 1", 56f, UITheme.CreamSoft);
+            levelText = UITheme.CreateText(banner.transform, "LevelText", "LEVEL 1", 48f, UITheme.CreamSoft);
 
         levelText.gameObject.SetActive(true);
         levelText.transform.SetParent(banner.transform, false);
-        UITheme.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 5f), new Vector2(590f, 100f));
-        UITheme.StyleLabel(levelText, 52f, UITheme.CreamSoft, 0.12f);
+        UITheme.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(540f, 90f));
+        UITheme.StyleLabel(levelText, 48f, UITheme.CreamSoft, 0.12f);
         levelText.textWrappingMode = TextWrappingModes.NoWrap;
         levelText.enableAutoSizing = true; // long labels (e.g. LEVEL 10 • NORMAL) shrink instead of spilling
-        levelText.fontSizeMin = 34f;
-        levelText.fontSizeMax = 52f;
+        levelText.fontSizeMin = 30f;
+        levelText.fontSizeMax = 48f;
+
+        BuildRoundPips(ct);
 
         // ---- SCORE chip: dark rounded panel, SCORE stacked over the number ----
         Image chip = EnsurePanel(ct, "ScoreChip", UIKitStyle.ChipDark);
-        UITheme.Place(chip.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -290f), new Vector2(300f, 175f));
+        UITheme.Place(chip.rectTransform, new Vector2(0f, 1f), new Vector2(165f, -88f), new Vector2(270f, 150f));
 
         if (scoreText == null)
             scoreText = UITheme.CreateText(chip.transform, "ScoreText", "SCORE\n000", 52f, UITheme.CreamSoft);
 
         scoreText.gameObject.SetActive(true);
         scoreText.transform.SetParent(chip.transform, false);
-        UITheme.Place(scoreText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(280f, 160f));
+        UITheme.Place(scoreText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(250f, 140f));
         UITheme.StyleLabel(scoreText, 52f, UITheme.CreamSoft, 0f);
         scoreText.lineSpacing = -18f;
         scoreText.textWrappingMode = TextWrappingModes.NoWrap;
 
-        // ---- hearts ----
+        // ---- hearts (next to the score) ----
         StyleHearts(ct);
 
         if (livesText != null)
@@ -1037,19 +1059,61 @@ public class GameManager : MonoBehaviour
         // ---- hit feedback badge (OUCH! / YOU HIT THE GARTER / lives left) ----
         BuildFeedbackBadge(ct);
 
-        // ---- controls ----
-        StyleControls();
+        // ---- controls: joystick + JUMP + three skill buttons ----
+        StyleControls(ct);
 
-        // ---- Buwelo meter, technique selector, short tips ----
+        // ---- Buwelo meter, short tips ----
         BuildMomentumMeter(ct);
-        BuildTechniqueSelector(ct);
         BuildToast(ct);
+    }
+
+    /// <summary>One pip per round of the chosen difficulty: cleared = yellow, current = white, later = dark.</summary>
+    void BuildRoundPips(Transform ct)
+    {
+        Transform existing = ct.Find("RoundPips");
+        RectTransform row = existing != null ? (RectTransform)existing : UITheme.CreateUI("RoundPips", ct);
+        UITheme.Place(row, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(520f, 40f));
+        roundPips = row;
+
+        for (int i = 0; i < MaxPips; i++)
+        {
+            // White pill sprite drawn whole (not sliced), tinted per state below.
+            Image pip = EnsurePanel(row, "Pip" + (i + 1), UIKitStyle.Pill);
+            pip.type = Image.Type.Simple;
+            pip.raycastTarget = false;
+        }
+        RefreshRoundPips();
+    }
+
+    void RefreshRoundPips()
+    {
+        if (roundPips == null)
+            return;
+
+        int count = Mathf.Clamp(totalRounds, 1, MaxPips);
+        const float gap = 46f;
+        for (int i = 0; i < MaxPips; i++)
+        {
+            Transform t = roundPips.Find("Pip" + (i + 1));
+            if (t == null) continue;
+            bool used = i < count;
+            t.gameObject.SetActive(used);
+            if (!used) continue;
+
+            int round = i + 1;
+            bool cleared = round < currentLevel || (round == currentLevel && gameFinished && lives > 0);
+            bool current = round == currentLevel && !cleared;
+            Image img = t.GetComponent<Image>();
+            float size = current ? 36f : 26f;
+            UITheme.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((i - (count - 1) * 0.5f) * gap, 0f), new Vector2(size, size));
+            // Cleared = yellow, current = white with a brown ring look (bigger), later = dark; size marks "now" too.
+            img.color = cleared ? (Color)UITheme.Yellow : current ? Color.white : new Color(0.16f, 0.12f, 0.2f, 0.75f);
+        }
     }
 
     void StyleHearts(Transform ct)
     {
         GameObject[] hearts = { heart1, heart2, heart3 };
-        float[] xs = { -92f, 0f, 92f };
         Sprite heartSprite = UITheme.LoadSprite("UI/Icons/Heart");
 
         for (int i = 0; i < hearts.Length; i++)
@@ -1072,18 +1136,19 @@ public class GameManager : MonoBehaviour
             {
                 rt.SetParent(ct, false);
                 hearts[i].transform.SetAsLastSibling();
-                UITheme.Place(rt, new Vector2(0.5f, 1f), new Vector2(xs[i], -430f), new Vector2(76f, 76f));
+                UITheme.Place(rt, new Vector2(0f, 1f), new Vector2(355f + i * 84f, -88f), new Vector2(72f, 72f));
             }
         }
     }
 
     void BuildFeedbackBadge(Transform ct)
     {
+        // Top centre under the level chip: after a hit the hero is standing, so this strip is empty sky.
         Image badge = EnsurePanel(ct, "FeedbackBadge", UIKitStyle.Banner);
-        UITheme.Place(badge.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(800f, 290f));
+        UITheme.Place(badge.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -315f), new Vector2(760f, 240f));
 
         feedbackText = EnsureChildText(badge.transform, "FeedbackText", "OUCH!", 44f, UITheme.CreamSoft, 0.12f);
-        UITheme.Place(feedbackText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(760f, 270f));
+        UITheme.Place(feedbackText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(720f, 224f));
         feedbackText.lineSpacing = -10f;
 
         feedbackBadge = badge.gameObject;
@@ -1101,6 +1166,9 @@ public class GameManager : MonoBehaviour
 
         if (feedbackBadge == null)
             return;
+
+        if (toast != null)
+            toast.SetActive(false); // same strip of sky; the hit message wins
 
         if (feedbackRoutine != null)
             StopCoroutine(feedbackRoutine);
@@ -1224,8 +1292,9 @@ public class GameManager : MonoBehaviour
 
     void BuildMomentumMeter(Transform ct)
     {
+        // Bottom centre, under the hero's feet and between the two control clusters.
         Image bg = EnsurePanel(ct, "MomentumMeter", UIKitStyle.ChipDark);
-        UITheme.Place(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 348f), new Vector2(400f, 44f));
+        UITheme.Place(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(440f, 50f));
         momentumMeter = bg.gameObject;
 
         Transform fillT = bg.transform.Find("Fill");
@@ -1246,8 +1315,8 @@ public class GameManager : MonoBehaviour
         fr.offsetMax = new Vector2(8f, -9f);
         momentumFill = fill;
 
-        momentumLabel = EnsureChildText(bg.transform, "Label", "RUN-UP", 26f, UITheme.CreamSoft, 0.12f);
-        UITheme.Place(momentumLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(390f, 44f));
+        momentumLabel = EnsureChildText(bg.transform, "Label", "RUN-UP", 28f, UITheme.CreamSoft, 0.12f);
+        UITheme.Place(momentumLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(430f, 50f));
         momentumLabel.textWrappingMode = TextWrappingModes.NoWrap;
         momentumMeter.SetActive(false);
     }
@@ -1265,7 +1334,7 @@ public class GameManager : MonoBehaviour
         if (!show)
             return;
 
-        momentumFill.rectTransform.sizeDelta = new Vector2(m * 384f, momentumFill.rectTransform.sizeDelta.y);
+        momentumFill.rectTransform.sizeDelta = new Vector2(m * 424f, momentumFill.rectTransform.sizeDelta.y);
         bool ready = m >= 0.95f;
         momentumFill.color = ready ? (Color)UITheme.Green : (Color)UITheme.Yellow;
         string text = ready ? "RUNNING START!" : "RUN-UP";
@@ -1273,69 +1342,53 @@ public class GameManager : MonoBehaviour
             momentumLabel.text = text;
     }
 
-    void BuildTechniqueSelector(Transform ct)
-    {
-        RectTransform panel;
-        Transform existing = ct.Find("TechniquePanel");
-        panel = existing != null ? (RectTransform)existing : UITheme.CreateUI("TechniquePanel", ct);
-        // Right-hand sky column: clear of the player's jump, the holders and the HUD chips.
-        UITheme.Place(panel, new Vector2(1f, 1f), new Vector2(-150f, -760f), new Vector2(250f, 460f));
-        techniquePanel = panel;
+    static readonly string[] SkillHints = { "", "+ A LITTLE", "RUN IN FIRST", "FULL RUN-UP" };
 
-        TMP_Text heading = EnsureChildText(panel, "Heading", "MOVE", 30f, UITheme.CreamSoft, 0.16f);
-        UITheme.Place(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(250f, 44f));
-
-        string[] labels = { "NORMAL", "SCISSOR", "CARTWHEEL", "SIRKO" };
-        for (int i = 0; i < labels.Length; i++)
-        {
-            int index = i;
-            Button b = UITheme.EnsureButton(panel, "Technique_" + labels[i], UIKitStyle.Pill, labels[i], 30f,
-                () => { if (techniques != null) techniques.Select(index); RefreshTechniqueSelector(); });
-            UITheme.Place(b.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -100f - i * 96f), new Vector2(240f, 84f));
-            TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
-            if (label != null)
-            {
-                label.enableAutoSizing = true;
-                label.fontSizeMin = 20f;
-                label.fontSizeMax = 30f;
-            }
-            techniqueButtons[i] = b;
-        }
-
-        RefreshTechniqueSelector();
-    }
-
-    /// <summary>Hidden while only NORMAL exists; otherwise lists the unlocked moves, selected one in yellow.</summary>
+    /// <summary>
+    /// Locked moves stay visible but greyed and untappable ("LOCKED"), so the four buttons never
+    /// jump around; a move armed with keys 1-4 is tinted yellow.
+    /// </summary>
     void RefreshTechniqueSelector()
     {
-        if (techniquePanel == null)
-            return;
-
         int unlocked = techniques != null ? techniques.UnlockedCount : 1;
-        bool show = Application.isPlaying && unlocked > 1;
-        if (techniquePanel.gameObject.activeSelf != show)
-            techniquePanel.gameObject.SetActive(show);
+        int armed = techniques != null ? (int)techniques.Selected : 0;
 
-        for (int i = 0; i < techniqueButtons.Length; i++)
+        for (int i = 1; i < techniqueButtons.Length; i++)
         {
             Button b = techniqueButtons[i];
             if (b == null) continue;
+
             bool available = i < unlocked;
-            b.gameObject.SetActive(available);
-            bool selected = techniques != null && (int)techniques.Selected == i;
+            b.interactable = available;
+            ColorBlock cb = b.colors;
+            cb.disabledColor = Color.white; // the locked grey below stays solid (the default tint is 50 % alpha)
+            b.colors = cb;
             Image img = b.GetComponent<Image>();
             if (img != null)
-                img.color = selected ? (Color)UITheme.Yellow : Color.white;
-            b.transform.localScale = selected ? new Vector3(1.06f, 1.06f, 1f) : Vector3.one;
+                img.color = !available ? new Color(0.42f, 0.40f, 0.38f, 1f)
+                          : armed == i ? (Color)UITheme.Yellow : Color.white;
+
+            TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                string name = techniques != null ? techniques.Label((JumpTechniques.Technique)i) : SkillNames[i];
+                string hint = available ? SkillHints[i] : "LOCKED";
+                string text = name + "\n<size=62%>" + hint + "</size>";
+                if (label.text != text)
+                    label.text = text;
+                label.alpha = available ? 1f : 0.85f;
+            }
         }
     }
+
+    static readonly string[] SkillNames = { "JUMP", "SCISSOR", "CARTWHEEL", "SIRKO" };
 
     void BuildToast(Transform ct)
     {
         Image badge = EnsurePanel(ct, "Toast", UIKitStyle.Ribbon);
-        UITheme.Place(badge.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -560f), new Vector2(760f, 120f));
+        UITheme.Place(badge.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(780f, 110f));
         toastText = EnsureChildText(badge.transform, "ToastText", "", 34f, UITheme.CreamSoft, 0.12f);
-        UITheme.Place(toastText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(730f, 112f));
+        UITheme.Place(toastText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(740f, 100f));
         toastText.enableAutoSizing = true;
         toastText.fontSizeMin = 22f;
         toastText.fontSizeMax = 34f;
@@ -1356,26 +1409,29 @@ public class GameManager : MonoBehaviour
         toastUntil = Time.unscaledTime + seconds;
     }
 
-    void StyleControls()
+    /// <summary>
+    /// Bottom-left: drag joystick. Bottom-right: JUMP (normal jump, scene-wired to PlayerJump.Jump)
+    /// and one button per move - SCISSOR, CARTWHEEL, SIRKO - each performing that move at once.
+    /// The old portrait arrow buttons and MOVE list are retired (hidden / removed).
+    /// </summary>
+    void StyleControls(Transform ct)
     {
         Button jump = FindButton("JUMP");
         if (jump != null)
         {
-            if (safeArea != null)
-                jump.transform.SetParent(safeArea, false);
-
-            // The reference shows one button that reads TAP TO JUMP over JUMP!.
+            jump.transform.SetParent(ct, false);
             UITheme.StyleButton(jump, UIKitStyle.Primary, "JUMP!");
-            UITheme.Place(jump.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(400f, 230f));
+            UITheme.Place(jump.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-170f, 150f), new Vector2(260f, 236f));
             TMP_Text label = jump.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                label.text = "<size=40>TAP TO JUMP</size>\nJUMP!";
-                UITheme.StyleLabel(label, 84f, UITheme.DeepBrown, 0.1f);
-                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380f, 220f));
+                label.text = "JUMP!";
+                UITheme.StyleLabel(label, 60f, UITheme.DeepBrown, 0.1f);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 220f));
+                label.textWrappingMode = TextWrappingModes.NoWrap;
             }
+            techniqueButtons[0] = jump;
 
-            // Older builds used a separate cue above the button; it is folded into the label now.
             Transform cue = jump.transform.parent.Find("TapToJumpCue");
             if (cue != null)
                 UITheme.DestroySafe(cue.gameObject);
@@ -1385,36 +1441,86 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("[GameManager] JUMP button not found");
         }
 
-        StyleArrowButton("LeftButton", "<", new Vector2(-370f, 190f));
-        StyleArrowButton("RightButton", ">", new Vector2(370f, 190f));
+        // SCISSOR (top), CARTWHEEL, SIRKO (bottom) in a column left of JUMP.
+        float[] ys = { 0f, 338f, 222f, 106f };
+        for (int i = 1; i < 4; i++)
+        {
+            JumpTechniques.Technique technique = (JumpTechniques.Technique)i;
+            Button b = UITheme.EnsureButton(ct, "Skill_" + SkillNames[i], UIKitStyle.Secondary, SkillNames[i], 38f,
+                () => { if (playerJump != null) playerJump.JumpWith(technique); });
+            UITheme.Place(b.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(-418f, ys[i]), new Vector2(220f, 104f));
+            TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                UITheme.StyleLabel(label, 38f, UITheme.CreamSoft, 0.1f);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(204f, 96f));
+                label.richText = true;
+                label.lineSpacing = -14f;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 22f;
+                label.fontSizeMax = 38f;
+            }
+            techniqueButtons[i] = b;
+        }
+
+        BuildJoystick(ct);
+
+        // Retired portrait controls: the arrows are replaced by the joystick, the MOVE list by the buttons.
+        foreach (string old in new[] { "LeftButton", "RightButton" })
+        {
+            Button arrow = FindButton(old);
+            if (arrow != null)
+                arrow.gameObject.SetActive(false);
+        }
+        Transform oldPanel = ct.Find("TechniquePanel");
+        if (oldPanel != null)
+            UITheme.DestroySafe(oldPanel.gameObject);
+
+        RefreshTechniqueSelector();
     }
 
-    void StyleArrowButton(string objectName, string glyph, Vector2 position)
+    void BuildJoystick(Transform ct)
     {
-        Button button = FindButton(objectName);
-        if (button == null)
-        {
-            Debug.LogWarning("[GameManager] " + objectName + " not found");
-            return;
-        }
+        // Zone = big transparent touch area; Track = the visible groove; Knob = the thumb.
+        Transform existing = ct.Find("MoveJoystick");
+        RectTransform zone = existing != null ? (RectTransform)existing : UITheme.CreateUI("MoveJoystick", ct);
+        UITheme.Place(zone, new Vector2(0f, 0f), new Vector2(250f, 170f), new Vector2(440f, 300f));
+        Image hit = zone.GetComponent<Image>();
+        if (hit == null)
+            hit = zone.gameObject.AddComponent<Image>();
+        hit.sprite = null;
+        hit.color = new Color(1f, 1f, 1f, 0f); // invisible, still catches touches
+        hit.raycastTarget = true;
 
-        if (safeArea != null)
-            button.transform.SetParent(safeArea, false);
+        Image track = EnsurePanel(zone, "Track", UIKitStyle.ChipDark);
+        track.raycastTarget = false;
+        UITheme.Place(track.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380f, 128f));
 
-        UITheme.StyleButton(button, UIKitStyle.Arrow, glyph);
-        UITheme.Place(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), position, new Vector2(150f, 150f));
+        TMP_Text left = EnsureChildText(track.transform, "LeftMark", "<", 64f, UITheme.CreamSoft, 0.1f);
+        UITheme.Place(left.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-150f, 4f), new Vector2(70f, 110f));
+        TMP_Text right = EnsureChildText(track.transform, "RightMark", ">", 64f, UITheme.CreamSoft, 0.1f);
+        UITheme.Place(right.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(150f, 4f), new Vector2(70f, 110f));
+        left.richText = false;
+        right.richText = false;
+        left.raycastTarget = false;
+        right.raycastTarget = false;
 
-        MobileMoveButton hold = button.GetComponent<MobileMoveButton>();
-        if (hold != null && hold.playerMovement == null && player != null)
-            hold.playerMovement = player.GetComponent<PlayerMovement>();
+        Image knob = EnsurePanel(track.transform, "Knob", UIKitStyle.Arrow);
+        knob.raycastTarget = false;
+        UITheme.Place(knob.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 150f));
+        TMP_Text knobLabel = EnsureChildText(knob.transform, "Label", "MOVE", 30f, UITheme.CreamSoft, 0.1f);
+        UITheme.Place(knobLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(140f, 60f));
+        knobLabel.raycastTarget = false;
 
-        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-        {
-            label.text = glyph;
-            UITheme.StyleLabel(label, 74f, UITheme.CreamSoft, 0.12f);
-            UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 150f));
-        }
+        VirtualJoystick stick = zone.GetComponent<VirtualJoystick>();
+        if (stick == null)
+            stick = zone.gameObject.AddComponent<VirtualJoystick>();
+        stick.track = track.rectTransform;
+        stick.knob = knob.rectTransform;
+        stick.radius = 115f;
+        if (player != null)
+            stick.playerMovement = player.GetComponent<PlayerMovement>();
     }
 
     /// <summary>Handles to the texts of one result card that change at runtime.</summary>
@@ -1488,6 +1594,9 @@ public class GameManager : MonoBehaviour
         return panel.gameObject;
     }
 
+    /// <summary>Centre of the text / button column of the landscape result cards.</summary>
+    const float RightColumnX = 235f;
+
     EndCard StyleEndPanel(
         GameObject panel, string titleObjectName, string title, string subtitle,
         Color32 titleColor, string iconPath,
@@ -1506,7 +1615,8 @@ public class GameManager : MonoBehaviour
         UITheme.StylePanel(bg, UIKitStyle.Panel);
         if (bg != null)
             bg.raycastTarget = true; // the card itself swallows stray taps
-        UITheme.Place(panel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1500f));
+        // Landscape card: the hero's pose on the left, title / ribbon / score / buttons on the right.
+        UITheme.Place(panel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 840f));
 
         TMP_Text titleText = FindChildText(panel.transform, titleObjectName);
         if (titleText != null)
@@ -1514,14 +1624,14 @@ public class GameManager : MonoBehaviour
             titleText.transform.SetParent(panel.transform, false);
             titleText.text = title;
             titleText.lineSpacing = -12f;
-            UITheme.Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(880f, 200f));
+            UITheme.Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(RightColumnX, -150f), new Vector2(900f, 180f));
             UITheme.StyleLabel(titleText, 104f, titleColor, 0.22f);
             card.title = titleText;
         }
 
         // Subtitle on a red ribbon, like the reference's "ROUND CLEARED" strip.
         Image ribbon = EnsurePanel(panel.transform, "SubRibbon", UIKitStyle.Ribbon);
-        UITheme.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(760f, 110f));
+        UITheme.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(RightColumnX, -305f), new Vector2(760f, 106f));
 
         Transform oldSub = panel.transform.Find("SubText");
         if (oldSub != null && oldSub.parent != ribbon.transform)
@@ -1544,14 +1654,14 @@ public class GameManager : MonoBehaviour
                 icon = UITheme.CreateSpriteImage(panel.transform, "Icon", iconSprite);
             icon.sprite = iconSprite;
             icon.preserveAspect = true;
-            UITheme.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(380f, 420f));
+            UITheme.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-480f, -10f), new Vector2(400f, 600f));
         }
 
         Image chip = EnsurePanel(panel.transform, "PanelScoreChip", UIKitStyle.ChipDark);
-        UITheme.Place(chip.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -265f), new Vector2(360f, 175f));
+        UITheme.Place(chip.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(RightColumnX, -30f), new Vector2(360f, 160f));
 
         TMP_Text scoreLabel = EnsureChildText(chip.transform, "PanelScore", "SCORE\n000", 44f, UITheme.CreamSoft, 0f);
-        UITheme.Place(scoreLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(340f, 160f));
+        UITheme.Place(scoreLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(340f, 150f));
         scoreLabel.lineSpacing = -18f;
         card.score = scoreLabel;
 
@@ -1559,12 +1669,18 @@ public class GameManager : MonoBehaviour
         if (button != null)
         {
             UITheme.StyleButton(button, buttonKit, buttonLabel);
-            UITheme.Place(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -470f), new Vector2(680f, 200f));
+            // With a MAIN MENU button the two sit side by side; otherwise the action is centred.
+            Vector2 at = addMenuButton ? new Vector2(RightColumnX - 220f, -240f) : new Vector2(RightColumnX, -240f);
+            float width = addMenuButton ? 460f : 600f;
+            UITheme.Place(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), at, new Vector2(width, 180f));
             TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                UITheme.StyleLabel(label, 74f, buttonKit == UIKitStyle.Primary ? UITheme.DeepBrown : UITheme.CreamSoft, 0.12f);
-                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(660f, 200f));
+                float labelSize = addMenuButton ? 58f : 70f; // "PLAY AGAIN" must fit the 460-wide button
+                UITheme.StyleLabel(label, labelSize, buttonKit == UIKitStyle.Primary ? UITheme.DeepBrown : UITheme.CreamSoft, 0.12f);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width - 20f, 180f));
+                label.enableAutoSizing = false;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
             }
         }
         else
@@ -1576,13 +1692,13 @@ public class GameManager : MonoBehaviour
         {
             // Both end screens also need a way back to the menu (design brief).
             Button menuButton = EnsurePanelButton(panel.transform, "MenuButton", "MAIN MENU", UIKitStyle.Arrow);
-            UITheme.Place(menuButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -660f), new Vector2(560f, 160f));
+            UITheme.Place(menuButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(RightColumnX + 245f, -240f), new Vector2(400f, 160f));
 
             TMP_Text menuLabel = menuButton.GetComponentInChildren<TMP_Text>(true);
             if (menuLabel != null)
             {
                 UITheme.StyleLabel(menuLabel, 48f, UITheme.CreamSoft, 0.1f);
-                UITheme.Place(menuLabel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 160f));
+                UITheme.Place(menuLabel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380f, 160f));
             }
         }
 

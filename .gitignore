@@ -91,3 +91,7 @@ crashlytics-build.properties
 
 # AI-assistant tool account binding (account/team ids, not project content)
 .Aura/project.json
+!/[Bb]uilds/Android/
+/[Bb]uilds/Android/*
+!/[Bb]uilds/Android/ChineseGarter_v*_Android.apk
+!/[Bb]uilds/Android/build_result.txt

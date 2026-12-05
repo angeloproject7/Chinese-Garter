@@ -10,7 +10,10 @@ using UnityEngine;
 ///   properly, the acrobatic ones need a running start (Buwelo momentum) or they are
 ///   "fumbled" and the jump comes out lower. Nothing here decides success: the
 ///   GarterDetector still checks the real collider against the real band.
-/// - Keys 1-4 select a technique (keyboard testing); the HUD selector calls Select().
+/// - Landscape HUD: four separate buttons (JUMP, SCISSOR, CARTWHEEL, SIRKO). A skill button calls
+///   PlayerJump.JumpWith(technique), which selects it and jumps at once. A selection is used by ONE
+///   jump and then goes back to NORMAL, so the plain JUMP button is always a normal jump.
+/// - Keys 1-4 arm a technique for the next jump (keyboard testing).
 /// </summary>
 [DisallowMultipleComponent]
 public class JumpTechniques : MonoBehaviour
@@ -90,6 +93,14 @@ public class JumpTechniques : MonoBehaviour
         Spec spec = specs[(int)Selected];
         LastTechnique = Selected;
         LastFumbled = momentum + 0.0001f < spec.momentumNeeded;
+
+        // One jump per selection: the next one is NORMAL unless a skill is chosen again.
+        if (Selected != Technique.Normal)
+        {
+            Selected = Technique.Normal;
+            if (Changed != null)
+                Changed();
+        }
         return LastFumbled ? spec.fumblePenalty : spec.bonusHeight;
     }
 

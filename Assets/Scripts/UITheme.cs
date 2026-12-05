@@ -434,7 +434,7 @@ public static class UITheme
 
         Rect r = img.sprite.rect;
         img.preserveAspect = false;
-        Place(img.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080f, 1920f));
+        Place(img.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Reference);
 
         AspectRatioFitter fitter = img.GetComponent<AspectRatioFitter>();
         if (fitter == null)
@@ -539,11 +539,15 @@ public static class UITheme
         return s;
     }
 
+    /// <summary>Landscape reference resolution of every canvas (the game is landscape only).</summary>
+    public static readonly Vector2 Reference = new Vector2(1920f, 1080f);
+
     /// <summary>
-    /// Ensures a CanvasScaler built on the 1080x1920 portrait reference.
-    /// Expand mode guarantees the canvas is at least 1080 wide AND 1920 tall, so on tall
-    /// phones (19.5:9, 20:9) wide cards are never clipped at the sides, and on short or wide
-    /// screens the stacked layout never collides vertically.
+    /// Ensures a CanvasScaler built on the 1920x1080 landscape reference.
+    /// Expand mode guarantees the canvas is at least 1920 wide AND 1080 tall, so on wide
+    /// phones (19.5:9, 20:9) the canvas just gets wider (corner-anchored controls move out,
+    /// centred cards keep their size) and on 4:3 / 16:10 tablets it gets taller - nothing
+    /// is ever clipped or stretched.
     /// </summary>
     public static void EnsureCanvasScale(Canvas canvas)
     {
@@ -551,7 +555,18 @@ public static class UITheme
         CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080f, 1920f);
+        scaler.referenceResolution = Reference;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+    }
+
+    /// <summary>
+    /// Size of the canvas (in reference units) for a screen of the given aspect ratio under the
+    /// Expand rule above. Edit mode has no real screen, so callers pass the reference aspect.
+    /// </summary>
+    public static Vector2 CanvasSizeFor(float aspect)
+    {
+        float refAspect = Reference.x / Reference.y;
+        return aspect >= refAspect ? new Vector2(Reference.y * aspect, Reference.y)
+                                   : new Vector2(Reference.x, Reference.x / Mathf.Max(0.01f, aspect));
     }
 }

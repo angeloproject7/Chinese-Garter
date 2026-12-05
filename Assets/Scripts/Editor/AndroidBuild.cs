@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// Tools > Chinese Garter > Build Android APK
 /// Builds the enabled build scenes (MainMenu, Game) to
-/// Builds/Assets/ChineseGarter_v{version}_Android.apk (version = Player Settings > Version, e.g.
+/// Builds/Android/ChineseGarter_v{version}_Android.apk (version = Player Settings > Version, e.g.
 /// ChineseGarter_v1.0.0_Android.apk) using the Android SDK/NDK/JDK bundled with the editor, and
 /// writes Builds/Android/build_result.txt. The installed app's name is Player Settings > Product Name.
 /// Switches the active build target to Android if needed (takes a while the first time).
@@ -14,7 +14,7 @@ using UnityEngine;
 public static class AndroidBuild
 {
     public const string OutputDir = "Builds/Android";
-    public const string ApkDir = "Builds/Assets";
+    public const string ApkDir = "Builds/Android";  // APK next to build_result.txt (never inside Assets/)
 
     /// <summary>Recognisable file name: ChineseGarter_v1.0.0_Android.apk.</summary>
     public static string ApkPath
@@ -64,7 +64,8 @@ public static class AndroidBuild
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary sum = report.summary;
             text = "result=" + sum.result + "\nscenes=" + string.Join(", ", scenes) +
-                   "\noutput=" + sum.outputPath + "\nsizeBytes=" + sum.totalSize +
+                   "\noutput=" + sum.outputPath + "\nsizeBytes=" + (File.Exists(ApkPath) ? new FileInfo(ApkPath).Length : 0) +
+                   " (APK on disk; BuildReport totalSize " + sum.totalSize + ")" +
                    "\nerrors=" + sum.totalErrors + "\nwarnings=" + sum.totalWarnings +
                    "\ntime=" + sum.totalTime + "\nunity=" + Application.unityVersion +
                    "\nproductName=" + PlayerSettings.productName + "\nversion=" + PlayerSettings.bundleVersion +

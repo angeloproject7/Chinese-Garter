@@ -1,6 +1,6 @@
 # SA5 – Game Design Justification, Gameplay Loop and Data Plan
 
-**Game:** Chinese Garter (Unity 6000.3.23f1, 2D, Android, portrait)
+**Game:** Chinese Garter (Unity 6000.3.23f1, 2D, Android, landscape)
 **Week:** 13 · **Assessment:** SA5
 **Student:** _[Lastname, Firstname: fill in; not invented here]_
 
@@ -27,7 +27,7 @@ The theme is the Filipino playground game *Chinese garter* (luksong garter). Two
 | Item | Analysis (designer's assumptions, to be checked in PT6 playtests) |
 |---|---|
 | Target players | Filipino children and teens (about 8–16) and adults who played the game in school; casual mobile players. |
-| Context of play | Short sessions (1–3 minutes per run), one hand or two thumbs, portrait phone. |
+| Context of play | Short sessions (1–3 minutes per run), two thumbs, phone held sideways (landscape): left thumb on the joystick, right thumb on JUMP / moves. |
 | Motivation | Nostalgia and cultural familiarity; mastery (timing the sway, using the run-up, unlocking moves); beating your own best score. |
 | Skill curve | Easy has 4 rounds and a slow sway; Normal has 5; Hard has 6 with only 2 lives. Every round is clearable at the band's lowest point. This is verified by a test (`TC_G02`) and logged in-game by `LogRoundPlan`. |
 | Accessibility needs | Large touch targets, no colour-only information (the chosen difficulty also shows "> <" markers), volume control, pause on app switch. See the PT6 accessibility audit. |

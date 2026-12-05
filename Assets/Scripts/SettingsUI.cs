@@ -12,29 +12,42 @@ public static class SettingsUI
 {
     public const float Step = 0.1f;
 
-    /// <summary>Adds the MUSIC and SOUND FX rows to a card, centred at the given y offsets.</summary>
-    public static void BuildVolumeRows(Transform card, float musicY, float sfxY)
+    /// <summary>Adds the MUSIC and SOUND FX rows to a card, centred at (x, y), each <paramref name="width"/> wide.</summary>
+    public static void BuildVolumeRows(Transform card, float musicY, float sfxY, float x = 0f, float width = 820f)
     {
-        BuildRow(card, "MusicRow", "MUSIC", musicY,
+        BuildRow(card, "MusicRow", "MUSIC", new Vector2(x, musicY), width,
                  () => AudioManager.MusicVolume, AudioManager.SetMusicVolume);
-        BuildRow(card, "SfxRow", "SOUND FX", sfxY,
+        BuildRow(card, "SfxRow", "SOUND FX", new Vector2(x, sfxY), width,
                  () => AudioManager.SfxVolume, AudioManager.SetSfxVolume);
     }
 
-    static void BuildRow(Transform card, string rowName, string label, float y,
+    static void BuildRow(Transform card, string rowName, string label, Vector2 at, float width,
                          Func<float> get, Action<float> set)
     {
         // Idempotent: a row saved in the scene is restyled and its buttons re-wired
         // (code listeners are never saved with a scene).
+        // Layout from the right edge: [+] 120, value 120, [-] 120, the name fills the rest.
+        float half = width * 0.5f;
+        float plusX = half - 75f;
+        float valueX = plusX - 125f;
+        float minusX = valueX - 125f;
+        float nameLeft = -half + 36f;
+        float nameRight = minusX - 70f;
+
         Image row = UITheme.EnsureImage(card, rowName, UIKitStyle.Pill);
-        UITheme.Place(row.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(820f, 150f));
+        UITheme.Place(row.rectTransform, new Vector2(0.5f, 0.5f), at, new Vector2(width, 150f));
 
         TMP_Text name = UITheme.EnsureText(row.transform, "Name", label, 46f, UITheme.DeepBrown, 0.04f);
-        UITheme.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-215f, 4f), new Vector2(340f, 110f));
+        UITheme.Place(name.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((nameLeft + nameRight) * 0.5f, 4f),
+                      new Vector2(nameRight - nameLeft, 110f));
         name.alignment = TextAlignmentOptions.Left;
+        name.textWrappingMode = TextWrappingModes.NoWrap;
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 30f;
+        name.fontSizeMax = 46f;
 
         TMP_Text value = UITheme.EnsureText(row.transform, "Value", "", 46f, UITheme.DeepBrown, 0.04f);
-        UITheme.Place(value.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(205f, 4f), new Vector2(150f, 110f));
+        UITheme.Place(value.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(valueX, 4f), new Vector2(130f, 110f));
 
         Action refresh = () =>
         {
@@ -46,11 +59,11 @@ public static class SettingsUI
 
         Button minus = UITheme.EnsureButton(row.transform, "Minus", UIKitStyle.Arrow, "-", 70f,
             () => { set(Snap(get() - Step)); refresh(); });
-        UITheme.Place(minus.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(65f, 4f), new Vector2(120f, 120f));
+        UITheme.Place(minus.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(minusX, 4f), new Vector2(120f, 120f));
 
         Button plus = UITheme.EnsureButton(row.transform, "Plus", UIKitStyle.Arrow, "+", 70f,
             () => { set(Snap(get() + Step)); refresh(); });
-        UITheme.Place(plus.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(345f, 4f), new Vector2(120f, 120f));
+        UITheme.Place(plus.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(plusX, 4f), new Vector2(120f, 120f));
 
         refresh();
     }

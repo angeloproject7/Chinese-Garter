@@ -24,29 +24,30 @@ public class PauseMenu : MonoBehaviour
         game = owner;
 
         pauseButton = UITheme.EnsureIconButton(safeArea, "PauseButton", "UI/Icons/Icon_Pause", Pause);
-        UITheme.Place(pauseButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-95f, -120f), new Vector2(140f, 140f));
+        UITheme.Place(pauseButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-88f, -88f), new Vector2(130f, 130f));
 
         scrim = UITheme.CreateScrim(canvas.transform, "PauseScrim");
 
+        // Landscape card: actions on the left, volume rows on the right.
         Image panel = UITheme.EnsureImage(canvas.transform, "PausePanel", UIKitStyle.Panel);
-        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1420f));
+        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1440f, 820f));
         panel.raycastTarget = true;
         card = panel.gameObject;
 
         title = UITheme.EnsureText(card.transform, "Title", "PAUSED", 104f, UITheme.Orange, 0.22f);
         UITheme.StyleTitle(title, 104f, UITheme.Orange);
-        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(860f, 170f));
+        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(1000f, 160f));
 
-        Button resume = UITheme.EnsureButton(card.transform, "ResumeButton", UIKitStyle.Primary, "RESUME", 74f, Resume);
-        UITheme.Place(resume.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -370f), new Vector2(680f, 190f));
+        Button resume = UITheme.EnsureButton(card.transform, "ResumeButton", UIKitStyle.Primary, "RESUME", 70f, Resume);
+        UITheme.Place(resume.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(-340f, 90f), new Vector2(560f, 170f));
 
-        Button restart = UITheme.EnsureButton(card.transform, "RestartButton", UIKitStyle.Secondary, "RESTART", 60f, Restart);
-        UITheme.Place(restart.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0f, -575f), new Vector2(600f, 160f));
+        Button restart = UITheme.EnsureButton(card.transform, "RestartButton", UIKitStyle.Secondary, "RESTART", 56f, Restart);
+        UITheme.Place(restart.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(-340f, -85f), new Vector2(520f, 140f));
 
-        SettingsUI.BuildVolumeRows(card.transform, -150f, -320f);
+        Button menu = UITheme.EnsureButton(card.transform, "MenuButton", UIKitStyle.Arrow, "MAIN MENU", 48f, GoToMainMenu);
+        UITheme.Place(menu.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(-340f, -245f), new Vector2(480f, 130f));
 
-        Button menu = UITheme.EnsureButton(card.transform, "MenuButton", UIKitStyle.Arrow, "MAIN MENU", 50f, GoToMainMenu);
-        UITheme.Place(menu.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(560f, 150f));
+        SettingsUI.BuildVolumeRows(card.transform, 60f, -120f, 330f, 640f);
 
         card.SetActive(false);
     }

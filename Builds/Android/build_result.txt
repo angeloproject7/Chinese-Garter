@@ -1,0 +1,12 @@
+result=Succeeded
+scenes=Assets/Scenes/MainMenu.unity, Assets/Scenes/Game.unity
+output=C:/Users/Acer/Chinese Garter/Builds/Android/ChineseGarter_v1.0.0_Android.apk
+sizeBytes=51509787 (APK on disk; BuildReport totalSize 998151396)
+errors=0
+warnings=1
+time=00:06:25.1449002
+unity=6000.3.23f1
+productName=Chinese Garter
+version=1.0.0
+versionCode=1
+applicationId=com.angelocauilan.chinesegarter

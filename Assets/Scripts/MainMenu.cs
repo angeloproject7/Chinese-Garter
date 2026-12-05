@@ -113,15 +113,27 @@ public class MainMenu : MonoBehaviour
         Image art = FindChildImage(canvas.transform, "BackgroundArt");
         if (art == null)
         {
-            Sprite sprite = UITheme.LoadSprite("Art/BG_Menu");
+            // Landscape backdrop: the painting next to its mirror image (never stretched).
+            Sprite sprite = UITheme.LoadSprite("Art/BG_Menu_Wide");
+            if (sprite == null)
+                sprite = UITheme.LoadSprite("Art/BG_Menu");
             if (sprite == null)
                 return;
             art = UITheme.CreateBackground(canvas.transform, sprite);
         }
 
+        Sprite wide = UITheme.LoadSprite("Art/BG_Menu_Wide");
+        if (wide != null && art.sprite != wide)
+            art.sprite = wide;
+
         UITheme.FitCover(art);
         art.transform.SetAsFirstSibling();
     }
+
+    // Landscape layout: logo, ribbon, difficulty, PLAY and HOW TO PLAY in a left column;
+    // the hero scene (holders, band, boy) on the right; profile chip / gear in the top corners.
+    const float LeftColumnX = -470f;
+    const float HeroX = 470f;
 
     // ---------- Title + subtitle ribbon ----------
     private void BuildTitle()
@@ -136,34 +148,34 @@ public class MainMenu : MonoBehaviour
         title.transform.SetParent(safeArea, false);
         title.text = "CHINESE\nGARTER";
         title.gameObject.SetActive(true);
-        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -350f), new Vector2(980f, 440f));
-        UITheme.StyleTitle(title, 170f, UITheme.Yellow, 0.22f, 0.32f);
+        UITheme.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(LeftColumnX, -225f), new Vector2(880f, 340f));
+        UITheme.StyleTitle(title, 150f, UITheme.Yellow, 0.22f, 0.32f);
         title.lineSpacing = -34f;
 
         Image ribbon = FindChildImage(safeArea, "TitleRibbon");
         if (ribbon == null)
             ribbon = UITheme.CreateImage(safeArea, "TitleRibbon", UIKitStyle.Ribbon);
 
-        UITheme.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -610f), new Vector2(900f, 116f));
+        UITheme.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(LeftColumnX, -450f), new Vector2(820f, 104f));
 
         TMP_Text ribbonText = FindChildText(ribbon.transform, "RibbonText");
         if (ribbonText == null)
             ribbonText = UITheme.CreateText(ribbon.transform, "RibbonText", "A PLAYGROUND JUMP CHALLENGE", 38f, UITheme.CreamSoft);
 
         ribbonText.text = "A PLAYGROUND JUMP CHALLENGE";
-        UITheme.Place(ribbonText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860f, 100f));
-        UITheme.StyleLabel(ribbonText, 38f, UITheme.CreamSoft, 0.1f);
+        UITheme.Place(ribbonText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 90f));
+        UITheme.StyleLabel(ribbonText, 36f, UITheme.CreamSoft, 0.1f);
     }
 
     // ---------- Hero: the elastic held by two kids, the player ready in front ----------
     private void BuildHero()
     {
         RectTransform group = EnsureRect(safeArea, "HeroGroup");
-        // Between the subtitle ribbon and the difficulty picker, so it never covers either.
-        UITheme.Place(group, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(1000f, 640f));
+        // Right half, standing on the playground's dirt yard; clear of the left column.
+        UITheme.Place(group, new Vector2(0.5f, 0.5f), new Vector2(HeroX, -40f), new Vector2(900f, 760f));
         group.SetSiblingIndex(Mathf.Min(1, group.parent.childCount - 1));
 
-        BuildGarterScene(group, 440f, 330f, -295f, 500f, "UI/Icons/Boy_Idle", false);
+        BuildGarterScene(group, 520f, 285f, -300f, 540f, "UI/Icons/Boy_Idle", false);
     }
 
     /// <summary>
@@ -253,12 +265,12 @@ public class MainMenu : MonoBehaviour
         {
             play.transform.SetParent(safeArea, false);
             UITheme.StyleButton(play, UIKitStyle.Primary, "PLAY");
-            UITheme.Place(play.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 350f), new Vector2(760f, 200f));
+            UITheme.Place(play.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(LeftColumnX, 330f), new Vector2(620f, 180f));
             TMP_Text label = play.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                UITheme.StyleLabel(label, 96f, UITheme.DeepBrown);
-                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(740f, 200f));
+                UITheme.StyleLabel(label, 92f, UITheme.DeepBrown);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 180f));
             }
         }
         else
@@ -271,12 +283,12 @@ public class MainMenu : MonoBehaviour
         {
             howTo.transform.SetParent(safeArea, false);
             UITheme.StyleButton(howTo, UIKitStyle.Secondary, "HOW TO PLAY");
-            UITheme.Place(howTo.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 170f), new Vector2(600f, 150f));
+            UITheme.Place(howTo.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(LeftColumnX, 150f), new Vector2(540f, 132f));
             TMP_Text label = howTo.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                UITheme.StyleLabel(label, 56f, UITheme.CreamSoft, 0.1f);
-                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(580f, 150f));
+                UITheme.StyleLabel(label, 52f, UITheme.CreamSoft, 0.1f);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520f, 132f));
             }
         }
         else
@@ -291,15 +303,14 @@ public class MainMenu : MonoBehaviour
         if (canvas == null)
             return;
 
-        RectTransform rowRect = EnsureRect(safeArea, "DifficultyRow");
-        UITheme.Place(rowRect, new Vector2(0.5f, 0f), new Vector2(0f, 545f), new Vector2(1020f, 120f));
+        // Release 1.0.0: one fixed five-level game (the Normal settings: 5 rounds, 3 lives).
+        // The old EASY / NORMAL / HARD picker is removed from the menu (and from saved scenes).
+        Transform oldRow = safeArea.Find("DifficultyRow");
+        if (oldRow != null)
+            UITheme.DestroySafe(oldRow.gameObject);
 
-        CreateDifficultyButton(rowRect, GameDifficulty.Easy, -335f);
-        CreateDifficultyButton(rowRect, GameDifficulty.Normal, 0f);
-        CreateDifficultyButton(rowRect, GameDifficulty.Hard, 335f);
-
-        RefreshDifficultyVisuals();
-        Debug.Log("[MainMenu] Difficulty picker built (current: " + GameSession.Difficulty + ")");
+        if (GameSession.Difficulty != GameDifficulty.Normal)
+            GameSession.Select(GameDifficulty.Normal);
     }
 
     private Button CreateDifficultyButton(Transform parent, GameDifficulty difficulty, float x)
@@ -319,13 +330,13 @@ public class MainMenu : MonoBehaviour
         UITheme.StyleButton(button, UIKitStyle.Pill, difficulty.ToString().ToUpperInvariant());
         GameDifficulty captured = difficulty;
         UITheme.Wire(button, () => SelectDifficulty(captured));
-        UITheme.Place(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(310f, 116f));
+        UITheme.Place(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(266f, 104f));
 
         TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
         {
-            UITheme.StyleLabel(label, 46f, UITheme.DeepBrown);
-            UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(272f, 116f));
+            UITheme.StyleLabel(label, 44f, UITheme.DeepBrown);
+            UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236f, 104f));
         }
 
         return button;
@@ -380,32 +391,32 @@ public class MainMenu : MonoBehaviour
     private void BuildSettings()
     {
         Button gear = UITheme.EnsureIconButton(safeArea, "SettingsButton", "UI/Icons/Icon_Gear", ShowSettings);
-        UITheme.Place(gear.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-95f, -95f), new Vector2(140f, 140f));
+        UITheme.Place(gear.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(-88f, -88f), new Vector2(130f, 130f));
 
         settingsScrim = UITheme.CreateScrim(canvas.transform, "SettingsScrim");
 
         Image panel = UITheme.EnsureImage(canvas.transform, "SettingsPanel", UIKitStyle.Panel);
         panel.raycastTarget = true;
-        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940f, 1240f));
+        UITheme.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 800f));
         bool wasOpen = panel.gameObject.activeSelf && Application.isPlaying;
         settingsPanel = panel.gameObject;
 
         settingsTitle = UITheme.EnsureText(settingsPanel.transform, "Title", "SETTINGS", 96f, UITheme.Orange, 0.2f);
-        UITheme.Place(settingsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(860f, 160f));
+        UITheme.Place(settingsTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -115f), new Vector2(1000f, 150f));
         UITheme.StyleTitle(settingsTitle, 96f, UITheme.Orange);
 
-        SettingsUI.BuildVolumeRows(settingsPanel.transform, 110f, -70f);
+        SettingsUI.BuildVolumeRows(settingsPanel.transform, 145f, -20f);
 
         TMP_Text note = UITheme.EnsureText(settingsPanel.transform, "Note", "Saved on this device  -  version " + Application.version, 34f, UITheme.Brown, 0f);
-        UITheme.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -200f), new Vector2(820f, 60f));
+        UITheme.Place(note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -135f), new Vector2(1100f, 56f));
         UITheme.StyleLabelNoOutline(note, 34f, UITheme.Brown);
 
         Button credits = UITheme.EnsureButton(settingsPanel.transform, "CreditsButton", UIKitStyle.Pill, "CREDITS", 48f,
             () => { if (profileUI != null) profileUI.ShowCredits(); });
-        UITheme.Place(credits.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(460f, 120f));
+        UITheme.Place(credits.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(-250f, 105f), new Vector2(420f, 124f));
 
         Button done = UITheme.EnsureButton(settingsPanel.transform, "DoneButton", UIKitStyle.Secondary, "DONE", 66f, HideSettings);
-        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(560f, 170f));
+        UITheme.Place(done.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(250f, 105f), new Vector2(440f, 150f));
 
         settingsPanel.SetActive(wasOpen);
     }
@@ -442,7 +453,8 @@ public class MainMenu : MonoBehaviour
             card = howToPlayPanel.AddComponent<Image>();
         UITheme.StylePanel(card, UIKitStyle.Panel);
         card.raycastTarget = true;
-        UITheme.Place(howToPlayPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1010f, 1780f));
+        // Landscape card: the three steps side by side.
+        UITheme.Place(howToPlayPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1720f, 900f));
 
         // The card is modal: it must cover the menu buttons and the hero underneath it.
         howToScrim = UITheme.CreateScrim(canvas.transform, "HowToScrim");
@@ -454,13 +466,13 @@ public class MainMenu : MonoBehaviour
         {
             header.transform.SetParent(howToPlayPanel.transform, false);
             header.text = "HOW TO PLAY";
-            UITheme.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(900f, 150f));
-            UITheme.StyleLabel(header, 88f, UITheme.DeepBrown, 0.08f);
+            UITheme.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -95f), new Vector2(1400f, 120f));
+            UITheme.StyleLabel(header, 80f, UITheme.DeepBrown, 0.08f);
         }
 
         BuildStepRow(0, "WATCH THE GARTER", "The holders bounce it up and down. Watch its height.", "UI/Icons/Boy_Idle");
-        BuildStepRow(1, "MOVE AND JUMP", "Move into position and tap the JUMP button at the right moment.", "UI/Icons/Boy_Jump");
-        BuildStepRow(2, "CLEAR THE BAND", "Avoid hitting the garter to clear the round.", null);
+        BuildStepRow(1, "MOVE AND JUMP", "Drag the joystick to move. Tap JUMP at the right moment.", "UI/Icons/Boy_Jump");
+        BuildStepRow(2, "CLEAR THE BAND", "Higher bands unlock SCISSOR, CARTWHEEL and SIRKO. Don't touch the garter!", null);
 
         // Anything beyond the three illustrated steps is stale and gets hidden.
         for (int stale = 3; stale < 8; stale++)
@@ -476,19 +488,19 @@ public class MainMenu : MonoBehaviour
             hint = UITheme.CreateText(howToPlayPanel.transform, "Hint", "", 34f, UITheme.Brown, 0f);
         hint.richText = false;
         hint.text = "Back up and run in for a higher jump" + UITheme.Bullet + "Hearts are lives";
-        UITheme.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 345f), new Vector2(900f, 70f));
+        UITheme.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 178f), new Vector2(1500f, 56f));
         UITheme.StyleLabelNoOutline(hint, 34f, UITheme.Brown);
 
         Button gotIt = FindButton("BackButton");
         if (gotIt != null)
         {
             UITheme.StyleButton(gotIt, UIKitStyle.Secondary, "GOT IT");
-            UITheme.Place(gotIt.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(620f, 190f));
+            UITheme.Place(gotIt.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 82f), new Vector2(480f, 124f));
             TMP_Text label = gotIt.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                UITheme.StyleLabel(label, 66f, UITheme.CreamSoft, 0.1f);
-                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 190f));
+                UITheme.StyleLabel(label, 60f, UITheme.CreamSoft, 0.1f);
+                UITheme.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460f, 124f));
             }
         }
         else
@@ -509,27 +521,28 @@ public class MainMenu : MonoBehaviour
             row = UITheme.CreateImage(howToPlayPanel.transform, rowName, UIKitStyle.Pill);
 
         row.gameObject.SetActive(true);
-        float y = -500f - index * 340f;
-        UITheme.Place(row.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(900f, 300f));
+        // Tile i of three, left to right: number badge, picture, title, caption.
+        float x = (index - 1) * 540f;
+        UITheme.Place(row.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 25f), new Vector2(500f, 520f));
 
         Image circle = FindChildImage(row.transform, "Number");
         if (circle == null)
             circle = UITheme.CreateImage(row.transform, "Number", UIKitStyle.Circle);
         UITheme.StylePanel(circle, UIKitStyle.Circle);
-        UITheme.Place(circle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-370f, 0f), new Vector2(110f, 110f));
+        UITheme.Place(circle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-180f, 190f), new Vector2(100f, 100f));
 
         TMP_Text number = FindChildText(circle.transform, "NumberText");
         if (number == null)
             number = UITheme.CreateText(circle.transform, "NumberText", (index + 1).ToString(), 54f, UITheme.White);
         number.text = (index + 1).ToString();
-        UITheme.Place(number.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110f, 110f));
+        UITheme.Place(number.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100f, 100f));
         UITheme.StyleLabel(number, 54f, UITheme.White, 0.12f);
 
         TMP_Text titleText = FindChildText(row.transform, "Title");
         if (titleText == null)
             titleText = UITheme.CreateText(row.transform, "Title", title, 48f, UITheme.DeepBrown, 0.04f);
         titleText.text = title;
-        UITheme.Place(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-55f, 72f), new Vector2(520f, 76f));
+        UITheme.Place(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -82f), new Vector2(460f, 70f));
         UITheme.StyleLabel(titleText, 48f, UITheme.DeepBrown, 0.04f);
         titleText.textWrappingMode = TextWrappingModes.NoWrap;
         titleText.enableAutoSizing = true;
@@ -540,9 +553,12 @@ public class MainMenu : MonoBehaviour
         if (captionText == null)
             captionText = UITheme.CreateText(row.transform, "Caption", caption, 34f, UITheme.Brown, 0f);
         captionText.text = caption;
-        UITheme.Place(captionText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-55f, -38f), new Vector2(520f, 120f));
-        UITheme.StyleLabelNoOutline(captionText, 34f, UITheme.Brown);
+        UITheme.Place(captionText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -185f), new Vector2(450f, 130f));
+        UITheme.StyleLabelNoOutline(captionText, 28f, UITheme.Brown);
         captionText.textWrappingMode = TextWrappingModes.Normal;
+        captionText.enableAutoSizing = true;
+        captionText.fontSizeMin = 22f;
+        captionText.fontSizeMax = 28f;
 
         if (iconPath == null)
         {
@@ -552,8 +568,8 @@ public class MainMenu : MonoBehaviour
                 UITheme.DestroySafe(oldIcon.gameObject);
 
             RectTransform scene = EnsureRect(row.transform, "IconScene");
-            UITheme.Place(scene, new Vector2(0.5f, 0.5f), new Vector2(325f, 0f), new Vector2(240f, 280f));
-            BuildGarterScene(scene, 120f, 82f, -118f, 165f, "UI/Icons/Boy_Jump", true);
+            UITheme.Place(scene, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(400f, 260f));
+            BuildGarterScene(scene, 180f, 140f, -120f, 220f, "UI/Icons/Boy_Jump", true);
             return;
         }
 
@@ -564,7 +580,7 @@ public class MainMenu : MonoBehaviour
             if (iconImage == null)
                 iconImage = UITheme.CreateSpriteImage(row.transform, "Icon", icon);
             iconImage.sprite = icon;
-            UITheme.Place(iconImage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(345f, 0f), new Vector2(170f, 250f));
+            UITheme.Place(iconImage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(175f, 260f));
         }
     }
 
