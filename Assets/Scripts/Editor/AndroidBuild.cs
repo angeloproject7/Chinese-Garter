@@ -6,15 +6,15 @@ using UnityEngine;
 /// <summary>
 /// Tools > Chinese Garter > Build Android APK
 /// Builds the enabled build scenes (MainMenu, Game) to
-/// Builds/Android/ChineseGarter_v{version}_Android.apk (version = Player Settings > Version, e.g.
+/// Build/Asset/ChineseGarter_v{version}_Android.apk (version = Player Settings > Version, e.g.
 /// ChineseGarter_v1.0.0_Android.apk) using the Android SDK/NDK/JDK bundled with the editor, and
-/// writes Builds/Android/build_result.txt. The installed app's name is Player Settings > Product Name.
+/// writes Build/Asset/build_result.txt. The installed app's name is Player Settings > Product Name.
 /// Switches the active build target to Android if needed (takes a while the first time).
 /// </summary>
 public static class AndroidBuild
 {
-    public const string OutputDir = "Builds/Android";
-    public const string ApkDir = "Builds/Android";  // APK next to build_result.txt (never inside Assets/)
+    public const string OutputDir = "Build/Asset";
+    public const string ApkDir = "Build/Asset";  // required release folder at the project root (not Unity's Assets/)
 
     /// <summary>Recognisable file name: ChineseGarter_v1.0.0_Android.apk.</summary>
     public static string ApkPath

@@ -6,7 +6,11 @@
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
-/[Bb]uild/
+/[Bb]uild/*
+!/[Bb]uild/Asset/
+/[Bb]uild/Asset/*
+!/[Bb]uild/Asset/ChineseGarter_v*_Android.apk
+!/[Bb]uild/Asset/build_result.txt
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
@@ -95,3 +99,4 @@ crashlytics-build.properties
 /[Bb]uilds/Android/*
 !/[Bb]uilds/Android/ChineseGarter_v*_Android.apk
 !/[Bb]uilds/Android/build_result.txt
+!/[Bb]uild/Asset/ChineseGarter_v*_Android.apk

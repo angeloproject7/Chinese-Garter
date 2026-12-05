@@ -39,7 +39,7 @@ main menu (one five-level game; the difficulty picker was removed for 1.0.0), Ho
 | Version code | 1 |
 | Application ID | `com.angelocauilan.chinesegarter` (unchanged) |
 | Build ID | the git commit of the release build (record it with `git log -1 --format=%h` after committing) |
-| APK file | `Builds/Android/ChineseGarter_v1.0.0_Android.apk` |
+| APK file | `Build/Asset/ChineseGarter_v1.0.0_Android.apk` (byte-identical copy of the build output `Builds/Android/ChineseGarter_v1.0.0_Android.apk`, SHA-256 9d3ab362…d4ed64d) |
 | Signing | Unity's default debug keystore (no custom keystore is configured; none was created or invented). A store release would need the student's own keystore. |
 
 ## 4. Build and install record
@@ -53,6 +53,7 @@ _(This section is updated only with things that actually happened.)_
 | Install on emulator (Pixel 6 AVD, Android 14, x86_64) | `adb install` Success |
 | App label and icon in the launcher | Custom icon shown, label "Chinese Gar…" (truncated by the launcher) |
 | Launch to the main menu | Not reached. The activity opened in landscape (rotation 90, 2400×1080) and Unity started (log: version 1.0.0, IL2CPP, arm64-v8a). The emulator then stopped responding ("System UI isn't responding", app ANR): it was low on memory, with 1 core and a software GPU, and it has to translate ARM code. |
+| Copy to `Build/Asset/` (2026-12-05) | Copied unchanged (same SHA-256), zip test OK, signature verified (Android Debug certificate). Reinstalled from `Build/Asset/`: `adb install` Success. On launch Unity started again, then the emulator went offline (crashed) before the menu appeared. |
 | Gameplay on Android | **Not verified.** Must be tested on a physical ARM64 phone. Gameplay was tested in Unity Play mode only. |
 
 ## 5. Repository cleanup

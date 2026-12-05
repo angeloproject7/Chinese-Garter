@@ -8,7 +8,7 @@ Two kids hold a stretched red garter that rises every round, and you jump over i
 - **Platform:** Android 7.1+ (min SDK 25), landscape only (Landscape Left / Right)
 - **App name / ID:** Chinese Garter / `com.angelocauilan.chinesegarter`
 - **Version:** 1.0.0 (versionCode 1), built 2026-12-05
-- **APK:** `Builds/Android/ChineseGarter_v1.0.0_Android.apk` (about 51.5 MB, IL2CPP, ARM64)
+- **APK:** `Build/Asset/ChineseGarter_v1.0.0_Android.apk` (about 51.5 MB, IL2CPP, ARM64)
 
 ## Features
 
@@ -32,14 +32,14 @@ Two kids hold a stretched red garter that rises every round, and you jump over i
 ## Build and run
 
 1. Open the folder in **Unity 6000.3.23f1** and open `Assets/Scenes/MainMenu.unity`, then press Play.
-2. *Tools > Chinese Garter > Build Android APK* builds `Builds/Android/ChineseGarter_v<version>_Android.apk`
-   with the SDK/NDK/JDK bundled with the editor. The result is written to `Builds/Android/build_result.txt`.
+2. *Tools > Chinese Garter > Build Android APK* builds `Build/Asset/ChineseGarter_v<version>_Android.apk`
+   with the SDK/NDK/JDK bundled with the editor. The result is written to `Build/Asset/build_result.txt`.
 3. Other tools: *Bake Scenes* (after changing a UI builder), *Rebuild Boy Animations*,
    *Build App Icon + Branding*, *Run EditMode Tests*.
 
 ## Installing the APK
 
-1. Copy `Builds/Android/ChineseGarter_v1.0.0_Android.apk` to an Android phone (Android 7.1 or newer, 64-bit ARM).
+1. Copy `Build/Asset/ChineseGarter_v1.0.0_Android.apk` to an Android phone (Android 7.1 or newer, 64-bit ARM).
 2. Open it and allow "Install unknown apps" for the file manager when asked, then tap **Install**.
    Or, with USB debugging on: `adb install -r ChineseGarter_v1.0.0_Android.apk`.
 3. Start **Chinese Garter** from the app drawer. The game always runs in landscape.
