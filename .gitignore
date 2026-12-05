@@ -105,3 +105,6 @@ crashlytics-build.properties
 /Project_Submission/Shared/Signature/
 # Reflection PDFs embed the student's signature image; keep them out of the repository (sources .md stay)
 /Project_Submission/Week_*/Reflection/*.pdf
+
+# Generated Drive-style submission package (rebuild with Project_Submission/Shared/tools/build_package.py)
+/Submission_Package/
